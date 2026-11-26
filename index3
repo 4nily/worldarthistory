@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut &amp; Paste — The Modern World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Special+Elite&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* unit 3 final: made to look like a cut-and-paste zine / newsprint scrapbook.
+   everything is flat colors, hard black shadows, a little rotation. */
+:root{
+  --paper:#efe7d2; --paper2:#e2d7b8; --card:#fbf7ea; --ink:#171512;
+  --red:#d8281e; --yellow:#f5c32c; --blue:#1c4fa0; --mute:#5d574a;
+}
+*{ box-sizing:border-box; }
+body{
+  margin:0; color:var(--ink); background:var(--paper);
+  background-image:radial-gradient(rgba(23,21,18,.09) 1px, transparent 1.3px);
+  background-size:8px 8px;
+  font-family:"Source Serif 4", Georgia, serif; line-height:1.5;
+}
+h1,h2,h3{ font-family:"Alfa Slab One", Georgia, serif; font-weight:400; letter-spacing:.01em; }
+.type{ font-family:"Special Elite", "Courier New", monospace; }
+a{ color:var(--blue); }
+
+/* masthead with ransom-note letters */
+header{ max-width:980px; margin:0 auto; padding:44px 20px 10px; text-align:center; }
+.kicker{ display:inline-block; font-family:"Special Elite",monospace; font-size:.8rem; background:var(--ink); color:var(--paper); padding:4px 12px; transform:rotate(-1.5deg); letter-spacing:.08em; }
+#mast{ margin:22px 0 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 4px; font-size:clamp(1.7rem,6.4vw,3.6rem); line-height:1; }
+#mast .w{ display:flex; gap:3px; margin:0 8px 8px; }
+#mast .l{ display:inline-block; padding:.08em .2em; border:2px solid var(--ink); }
+#mast .l.a{ background:var(--yellow); }
+#mast .l.b{ background:var(--ink); color:var(--paper); }
+#mast .l.c{ background:var(--card); font-family:"Source Serif 4",serif; font-style:italic; font-weight:600; }
+#mast .l.d{ background:var(--red); color:var(--card); }
+#mast .l.e{ background:var(--blue); color:var(--card); font-family:"Special Elite",monospace; }
+.sub-line{ max-width:58ch; margin:0 auto; font-size:.98rem; color:var(--mute); }
+.exam-strip{ display:inline-block; margin-top:14px; border:2px dashed var(--ink); padding:5px 14px; font-family:"Special Elite",monospace; font-size:.82rem; background:var(--card); }
+
+nav.tabs{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:18px 16px 4px; max-width:980px; margin:0 auto; }
+nav.tabs a{ font-family:"Special Elite",monospace; font-size:.8rem; text-decoration:none; color:var(--ink); background:var(--card); border:2px solid var(--ink); padding:5px 11px; box-shadow:3px 3px 0 var(--ink); }
+nav.tabs a:nth-child(2n){ background:var(--yellow); transform:rotate(.8deg); }
+nav.tabs a:nth-child(3n){ transform:rotate(-.8deg); }
+nav.tabs a:hover{ background:var(--red); color:var(--card); }
+
+.room{ max-width:1000px; margin:64px auto; padding:0 22px; scroll-margin-top:12px; }
+.tag{ display:inline-block; font-family:"Special Elite",monospace; font-size:.75rem; background:var(--red); color:var(--card); padding:3px 10px; transform:rotate(-1.2deg); margin-bottom:6px; }
+.room h2{ font-size:clamp(1.7rem,4.6vw,2.6rem); margin:2px 0 6px; }
+.room > p.sub{ max-width:66ch; color:var(--mute); margin:0 0 24px; font-size:.97rem; }
+
+/* issue strip, one card per class */
+.issues{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; }
+.issue{ background:var(--card); border:2px solid var(--ink); box-shadow:5px 5px 0 var(--ink); cursor:pointer; transition:transform .15s; }
+.issue:nth-child(2n){ transform:rotate(.7deg); } .issue:nth-child(2n+1){ transform:rotate(-.6deg); }
+.issue:hover{ transform:rotate(0) translateY(-3px); }
+.issue .band{ font-family:"Special Elite",monospace; font-size:.72rem; padding:4px 10px; color:var(--card); display:flex; justify-content:space-between; }
+.issue:nth-child(3n+1) .band{ background:var(--red); } .issue:nth-child(3n+2) .band{ background:var(--blue); } .issue:nth-child(3n) .band{ background:var(--ink); }
+.issue .body{ padding:12px 14px 14px; }
+.issue .yr{ font-family:"Special Elite",monospace; font-size:.8rem; color:var(--mute); }
+.issue .nm{ font-family:"Alfa Slab One",serif; font-size:1.12rem; line-height:1.15; margin-top:4px; }
+.issue .ct{ font-size:.8rem; margin-top:8px; color:var(--mute); }
+
+.overlay{ position:fixed; inset:0; background:rgba(23,21,18,.72); display:none; align-items:center; justify-content:center; padding:18px; z-index:100; }
+.overlay.open{ display:flex; }
+.popcard{ background:var(--card); border:3px solid var(--ink); max-width:680px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:9px 9px 0 var(--red); position:relative; }
+.popcard .inner{ padding:26px 26px 24px; }
+.popcard .close{ position:absolute; top:8px; right:10px; background:var(--ink); color:var(--paper); border:none; width:28px; height:28px; font-size:1rem; cursor:pointer; font-family:"Special Elite",monospace; }
+.pop-nav{ display:flex; justify-content:space-between; gap:8px; margin:0 34px 12px 0; }
+.nav-arrow{ font-family:"Special Elite",monospace; font-size:.72rem; background:var(--paper); border:2px solid var(--ink); padding:3px 8px; cursor:pointer; color:var(--ink); }
+.nav-arrow:hover{ background:var(--yellow); }
+.popcard .era{ font-family:"Special Elite",monospace; font-size:.8rem; color:var(--red); }
+.popcard h2{ font-size:1.6rem; margin:2px 0 10px; line-height:1.15; }
+.popcard .question{ font-style:italic; font-size:1.05rem; border-left:5px solid var(--yellow); padding-left:12px; margin:8px 0 14px; }
+.popcard h4{ font-family:"Special Elite",monospace; font-weight:400; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; margin:18px 0 6px; background:var(--ink); color:var(--paper); display:inline-block; padding:2px 8px; }
+.popcard ul{ margin:4px 0 0; padding-left:18px; } .popcard li{ margin-bottom:5px; font-size:.9rem; }
+.popcard ul a{ word-break:break-word; }
+.nolink{ font-family:"Special Elite",monospace; color:var(--mute); font-size:.72rem; }
+.notebox{ background:var(--paper); border:2px solid var(--ink); padding:10px 13px; font-size:.92rem; }
+.notebox b{ color:var(--red); }
+.chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{ font-family:"Special Elite",monospace; font-size:.74rem; background:var(--paper); border:2px solid var(--ink); padding:2px 8px; cursor:pointer; }
+.chip:hover{ background:var(--yellow); }
+.chip.objchip{ background:var(--yellow); }
+.vlist{ display:flex; flex-direction:column; gap:5px; }
+.vrow{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.vrow .arrow{ font-family:"Special Elite",monospace; }
+.also{ font-size:.84rem; color:var(--mute); }
+
+.lens-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+.lens-box{ background:var(--card); border:2px solid var(--ink); padding:12px 14px; font-size:.93rem; box-shadow:4px 4px 0 var(--ink); }
+.lens-box:nth-child(2n){ background:#fff3c4; }
+.lens-box b{ font-family:"Alfa Slab One",serif; font-weight:400; color:var(--red); }
+
+/* record wall */
+.idwall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:30px 24px; }
+.idcard{ perspective:1300px; cursor:pointer; height:460px; scroll-margin-top:90px; }
+.idcard:nth-child(3n+1){ rotate:-.8deg; } .idcard:nth-child(3n+2){ rotate:.7deg; }
+.idcard-inner{ position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d; }
+.idcard.flip .idcard-inner{ transform:rotateY(180deg); }
+.idface{ position:absolute; inset:0; backface-visibility:hidden; display:flex; flex-direction:column; border:2px solid var(--ink); box-shadow:5px 5px 0 var(--ink); }
+.idcard.flash .idface.front{ outline:4px solid var(--red); }
+.idface.front{ background:var(--card); padding:10px 10px 0; }
+.idface.front::before{ content:""; position:absolute; top:-11px; left:50%; width:74px; height:22px; margin-left:-37px; background:rgba(245,195,44,.8); border:1px solid rgba(23,21,18,.25); transform:rotate(-3deg); z-index:2; }
+.frame{ flex:1; background:var(--paper2); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.frame img{ width:100%; height:100%; object-fit:cover; }
+.frame .ph{ font-family:"Special Elite",monospace; font-size:.8rem; padding:12px; text-align:center; color:var(--mute); }
+.plaque{ padding:9px 2px 10px; }
+.plaque .fig{ font-family:"Special Elite",monospace; font-size:.7rem; color:var(--red); }
+.plaque .name{ font-family:"Alfa Slab One",serif; font-size:.98rem; line-height:1.15; }
+.plaque .tap{ font-family:"Special Elite",monospace; font-size:.68rem; color:var(--mute); margin-top:3px; }
+.idface.back{ transform:rotateY(180deg); background:#fffdf3; padding:14px 14px; font-size:.8rem; overflow-y:auto; }
+.idface.back dt{ font-family:"Special Elite",monospace; color:var(--red); font-size:.7rem; text-transform:uppercase; margin-top:8px; }
+.idface.back dt:first-child{ margin-top:0; }
+.idface.back dd{ margin:1px 0 0; line-height:1.4; }
+.idface.back .hist{ font-style:italic; color:var(--mute); }
+.term-chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:10px; }
+.term-chips span{ font-family:"Special Elite",monospace; font-size:.68rem; background:var(--yellow); border:1.5px solid var(--ink); padding:1px 6px; cursor:pointer; }
+.idface.back a.wikiLink{ display:block; margin-top:6px; font-size:.78rem; }
+
+.vt{ border-bottom:2px solid var(--yellow); cursor:pointer; background:linear-gradient(transparent 60%, rgba(245,195,44,.55) 60%); }
+.vt:hover{ background:var(--yellow); }
+
+/* flashcards */
+.notes-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+.deck-filter select{ max-width:100%; width:100%; }
+.deck-filter{ max-width:100%; display:flex; gap:8px; align-items:center; font-family:"Special Elite",monospace; font-size:.8rem; flex-wrap:wrap; justify-content:center; }
+.sticky{ width:100%; max-width:560px; height:340px; cursor:pointer; perspective:1000px; }
+.sticky-inner{ position:relative; width:100%; height:100%; transition:transform .45s; transform-style:preserve-3d; }
+.sticky.flip .sticky-inner{ transform:rotateY(180deg); }
+.note-face{ position:absolute; inset:0; backface-visibility:hidden; padding:26px 30px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border:2px solid var(--ink); box-shadow:6px 6px 0 var(--ink); overflow-y:auto; }
+.note-face.front{ background:var(--yellow); transform:rotate(-.6deg); }
+.note-face.back{ transform:rotateY(180deg); background:var(--card); }
+.note-face .tg{ font-family:"Special Elite",monospace; font-size:.78rem; margin-bottom:10px; background:var(--ink); color:var(--paper); padding:2px 9px; }
+.note-face .word{ font-family:"Alfa Slab One",serif; font-size:2rem; line-height:1.1; }
+.note-face .def{ font-size:1.02rem; margin-top:6px; }
+.note-face .ex{ font-size:.88rem; margin-top:12px; padding-top:10px; border-top:2px dashed var(--ink); width:100%; color:var(--mute); text-align:left; }
+.note-face .ex b{ font-family:"Special Elite",monospace; font-weight:400; color:var(--red); display:block; }
+.note-face .hint{ margin-top:12px; font-family:"Special Elite",monospace; font-size:.72rem; color:var(--mute); }
+.objgo{ margin-top:10px; font-family:"Special Elite",monospace; font-size:.76rem; background:var(--yellow); border:2px solid var(--ink); padding:3px 9px; cursor:pointer; }
+.btn, .note-controls button, .complab button, .mock-top button{ font-family:"Special Elite",monospace; font-size:.8rem; padding:7px 14px; border:2px solid var(--ink); background:var(--ink); color:var(--paper); cursor:pointer; box-shadow:3px 3px 0 var(--red); }
+.btn:active, .note-controls button:active, .complab button:active, .mock-top button:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--red); }
+.mock-top button:disabled{ opacity:.45; cursor:default; box-shadow:none; }
+.note-controls{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; }
+.note-progress{ font-family:"Special Elite",monospace; font-size:.85rem; }
+
+.threadgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-bottom:34px; }
+.thread{ background:var(--card); border:2px solid var(--ink); padding:12px 14px; font-size:.9rem; box-shadow:4px 4px 0 var(--ink); }
+.thread .ttl{ font-family:"Alfa Slab One",serif; font-size:1rem; color:var(--blue); margin-bottom:3px; }
+.thread .chain{ font-style:italic; font-weight:600; font-size:.88rem; margin-bottom:5px; }
+
+.complab{ background:var(--card); border:3px solid var(--ink); padding:22px 20px; max-width:700px; margin:0 auto; box-shadow:8px 8px 0 var(--blue); }
+.complab .pair{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+.complab .side{ text-align:center; width:170px; }
+.complab .side .shot{ aspect-ratio:1/1; background:var(--paper2); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:6px; }
+.complab .side .shot img{ width:100%; height:100%; object-fit:cover; }
+.complab .side .shot .ph{ font-family:"Special Elite",monospace; font-size:.7rem; padding:6px; color:var(--mute); }
+.complab .side .name{ font-family:"Alfa Slab One",serif; font-size:.85rem; line-height:1.15; }
+.complab .vs{ align-self:center; font-family:"Alfa Slab One",serif; background:var(--red); color:var(--card); padding:6px 10px; transform:rotate(-6deg); }
+.prompt{ font-style:italic; font-size:1.06rem; border-left:5px solid var(--yellow); padding-left:12px; margin:12px 0; }
+.spark-out{ margin-top:12px; font-size:.92rem; padding:12px 14px; background:var(--paper); border:2px solid var(--ink); display:none; }
+.spark-out.show{ display:block; }
+.comp-controls{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:16px; }
+.comp-controls .deck-progress{ font-family:"Special Elite",monospace; font-size:.85rem; }
+.complab.picker{ margin-top:30px; box-shadow:8px 8px 0 var(--red); }
+.complab.picker h3, .mock-part h3{ font-size:1.25rem; margin:0 0 6px; line-height:1.2; }
+.pickrow{ display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; margin:12px 0; }
+.pickrow select{ flex:1 1 200px; }
+select{ font-family:"Special Elite",monospace; font-size:.8rem; background:var(--paper); color:var(--ink); border:2px solid var(--ink); padding:6px 8px; max-width:100%; }
+textarea{ font-family:"Source Serif 4",serif; font-size:.95rem; line-height:1.5; background:#fffdf3; color:var(--ink); border:2px solid var(--ink); padding:10px 12px; width:100%; min-height:120px; resize:vertical; }
+textarea:focus, select:focus{ outline:3px solid var(--yellow); }
+.keyrow{ display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+.keyrow span{ font-family:"Special Elite",monospace; font-size:.72rem; border:1.5px solid var(--ink); padding:1px 7px; background:var(--paper); }
+.keyrow span.hit{ background:var(--yellow); }
+.keyrow span.miss{ opacity:.6; border-style:dashed; }
+
+/* mock exam */
+.mock-top{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:22px; }
+.mock-top:not(.bottom){ position:sticky; top:0; z-index:20; padding:10px 0; margin-bottom:14px; background:var(--paper); border-bottom:2px solid var(--ink); }
+.mock-top.bottom{ margin:6px 0 0; }
+.mock-part{ background:var(--card); border:2px solid var(--ink); padding:20px 20px 16px; margin-bottom:20px; box-shadow:5px 5px 0 var(--ink); }
+.mock-help{ font-size:.88rem; color:var(--mute); margin:0 0 14px; }
+.mock-q{ display:flex; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+.mock-q.two{ justify-content:center; }
+.mshot{ width:180px; height:180px; flex:none; background:var(--paper2); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+.mshot img{ width:100%; height:100%; object-fit:cover; }
+.mshot .ph{ font-family:"Special Elite",monospace; font-size:.72rem; color:var(--mute); }
+.mcap{ position:absolute; left:0; right:0; bottom:0; background:var(--ink); color:var(--paper); font-family:"Special Elite",monospace; font-size:.66rem; padding:3px 6px; text-align:center; }
+.mock-ans{ flex:1 1 280px; min-width:0; }
+.mock-term{ margin-bottom:14px; }
+.mock-term label{ display:block; font-family:"Alfa Slab One",serif; font-size:1rem; margin-bottom:4px; }
+.mock-term textarea{ min-height:62px; }
+.mock-key{ display:none; margin-top:10px; font-size:.88rem; background:#fff3c4; border:2px solid var(--ink); padding:10px 12px; }
+.mock-key.show{ display:block; }
+.mock-key b{ color:var(--red); }
+
+.formula-box{ background:var(--card); border:2px solid var(--ink); padding:12px 16px; margin-bottom:12px; box-shadow:4px 4px 0 var(--ink); }
+.formula-box .ttl{ font-family:"Alfa Slab One",serif; color:var(--red); }
+.formula-box p{ margin:5px 0 0; font-size:.92rem; }
+.cluetable{ width:100%; border-collapse:collapse; font-size:.88rem; margin-top:8px; background:var(--card); border:2px solid var(--ink); }
+.cluetable td{ border-bottom:1.5px solid var(--ink); padding:7px 8px; vertical-align:top; }
+.cluetable td:first-child{ font-weight:600; width:55%; }
+.cluetable td:last-child{ font-family:"Special Elite",monospace; color:var(--blue); }
+
+footer{ text-align:center; font-family:"Special Elite",monospace; color:var(--mute); font-size:.82rem; padding:26px 24px 70px; }
+@media (max-width:640px){ .room{ padding:0 14px; } .mshot{ width:100%; height:220px; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="kicker">UNIT 3 · FINAL EXAM REVIEW</span>
+  <h1 id="mast" aria-label="The Modern World">The Modern World</h1>
+  <p class="sub-line">From the Rococo garden to the Black Atlantic: twenty-one focus objects, the vocabulary, the readings and videos, and a mock test, all cut out and pasted onto one page.</p>
+  <span class="exam-strip">75 min · 100 pts · 4 IDs, 1 unknown, 5 terms, 1 comparison</span>
+</header>
+
+<nav class="tabs">
+  <a href="#issues">The Six Classes</a>
+  <a href="#recordwall">Part 1 · Identification</a>
+  <a href="#vocabdeck">Part 3 · Vocabulary</a>
+  <a href="#connections">Part 4 · Comparison</a>
+  <a href="#mockexam">Mock Exam</a>
+  <a href="#formula">Answer Formulas</a>
+</nav>
+
+<section class="room" id="issues">
+  <span class="tag">Start here</span>
+  <h2>The six classes</h2>
+  <p class="sub">One card per class. Open it for the big question, the context, the vocabulary tied to its objects, and every reading, video and link from the folder.</p>
+  <div class="issues" id="issueGrid"></div>
+</section>
+<div class="overlay" id="overlay"><div class="popcard" id="popcard"></div></div>
+
+<section class="room">
+  <span class="tag">Unit theme</span>
+  <h2>Five big ideas, one habit</h2>
+  <p class="sub">The unit description says art here is answering political, social and cultural change. Ask these of every image.</p>
+  <div class="lens-grid">
+    <div class="lens-box"><b>Beauty</b> — what counts as beautiful: playful pastel elegance, classical order, raw emotion, flat color, or a urinal on a pedestal?</div>
+    <div class="lens-box"><b>Identity</b> — who is shown, who made it, who is looking, and who gets to speak for whom.</div>
+    <div class="lens-box"><b>Empire</b> — the imagined “Orient,” Primitivism, the Scramble for Africa: how colonial power shapes what gets painted.</div>
+    <div class="lens-box"><b>Modernity</b> — new ways of seeing: flat color, fragmentation, found objects, mass production.</div>
+    <div class="lens-box"><b>Freedom</b> — Enlightenment ideals, revolution, protest, and the abstract painting sold as the freedom of liberal democracy.</div>
+    <div class="lens-box"><b>The habit</b> — formal qualities + subject matter + function + context, always together. Then say why it matters.</div>
+  </div>
+</section>
+
+<section class="room" id="recordwall">
+  <span class="tag">Part 1 · Identification · 4 objects · 56 pts</span>
+  <h2>The record wall</h2>
+  <p class="sub">Tap a card to flip it. Each image gets 4 points for identifying four of the five basics (title, style or period, place or culture, date, artist) and 10 for significance. Yellow words are vocabulary: tap one to jump to its flashcard.</p>
+  <div class="idwall" id="idwall"></div>
+</section>
+
+<section class="room" id="vocabdeck">
+  <span class="tag">Part 3 · Vocabulary · 5 of 12 terms · 10 pts</span>
+  <h2>The glossary deck</h2>
+  <p class="sub">Each term needs a definition (1 point) and a focus object that proves it, with an explanation (1 point). The back of every card names that object.</p>
+  <div class="notes-wrap">
+    <div class="deck-filter"><label for="deckSel">Show</label><select id="deckSel"></select></div>
+    <div class="sticky" id="sticky"><div class="sticky-inner">
+      <div class="note-face front"><span class="tg" id="nUnit"></span><div class="word" id="nWord"></div><div class="hint">tap to flip</div></div>
+      <div class="note-face back"><span class="tg">definition</span><div class="def" id="nDef"></div><div class="ex"><b>Use it on the test</b><span id="nEx"></span></div><button class="objgo" id="nObj"></button></div>
+    </div></div>
+    <div class="note-controls"><button id="nPrev">← Prev</button><span class="note-progress" id="nProg"></span><button id="nNext">Next →</button><button id="nShuffle">Shuffle</button></div>
+  </div>
+</section>
+
+<section class="room" id="connections">
+  <span class="tag">Part 4 · Comparison · 2 works · 24 pts</span>
+  <h2>Chart the connections</h2>
+  <p class="sub">Recurring threads across the unit, then pairings to practice the real format on. The two works will come from different cultures or contexts.</p>
+  <div class="threadgrid" id="threadgrid"></div>
+  <div class="complab">
+    <div class="pair" id="compPair"></div>
+    <p class="prompt" id="compPrompt"></p>
+    <button id="compAnsBtn">Show a model answer</button>
+    <div class="spark-out" id="compAnsOut"></div>
+    <div class="comp-controls"><button id="compPrev">← Prev</button><span class="deck-progress" id="compProg"></span><button id="compNextArrow">Next →</button></div>
+    <p style="text-align:center;margin:14px 0 0"><button id="compRandom">Random pairing</button></p>
+  </div>
+  <div class="complab picker">
+    <h3>Any two focus objects</h3>
+    <p class="prompt" style="margin:4px 0 0">Pick any pair of the 21 and you get a question, an answer to study, and the key words.</p>
+    <div class="pickrow"><select id="pickA"></select><span class="vs">vs</span><select id="pickB"></select></div>
+    <button id="pickGo">Compare these two</button> <button id="pickRandom">Random pair</button>
+    <div id="pickOut"></div>
+  </div>
+</section>
+
+<section class="room" id="mockexam">
+  <span class="tag">Practice run · 75 min · 100 pts</span>
+  <h2>Mock exam</h2>
+  <p class="sub">Type your answers like it is the real test. Reveal shows what you should have covered, with the key words you hit lit up. Reset gives you a new test.</p>
+  <div class="mock-top"><button class="mockNewBtn">Reset: new mock exam</button><button class="mockDoneBtn">Reveal what I should have said</button></div>
+  <div id="mockBody"></div>
+  <div class="mock-top bottom"><button class="mockNewBtn">Reset: new mock exam</button><button class="mockDoneBtn">Reveal what I should have said</button></div>
+</section>
+
+<section class="room" id="formula">
+  <span class="tag">Cheat the format, not the test</span>
+  <h2>The answer formula for each part</h2>
+  <div id="formulaBoxes"></div>
+  <p class="sub" style="margin-top:26px;">What you see → where to place it</p>
+  <table class="cluetable" id="clueTable"></table>
+</section>
+
+<footer>Cut, pasted and stapled for one exam. Good luck.</footer>
+<script>
+// ---------- the six classes ----------
+const BB_DEMOISELLES = "https://fordham.blackboard.com/bbcswebdav/pid-7932640-dt-content-rid-32040456_1/xid-32040456_1";
+const BB_FOUNTAIN = "https://fordham.blackboard.com/bbcswebdav/pid-7932640-dt-content-rid-32040457_1/xid-32040457_1";
+const BB_CASSATT = "https://fordham.blackboard.com/bbcswebdav/courses/44891.ARHI1100R03.202310/Class%2022_Modern%20Art%20in%20late%2019th%20c.%20Europe/Cassatt.jpg";
+
+const sections = [
+  { id:"rnr", era:"c. 1700–1850", title:"Rococo, Neoclassicism, Romanticism", unit:"Rococo / Neoclassicism / Romanticism",
+    question:"How does painting move from the elegance and play of the Rococo, to the order and classical ideals of Neoclassicism, to the emotion and drama of Romanticism?",
+    note:"Three movements that ran alongside each other in Europe and North America. Rococo (1700–1800) is decorative, pastel and playful. Neoclassicism (1700–1800) wants order, balance, classical themes and idealized figures. Romanticism (1780–1850) wants emotional intensity, dramatic light, expressive color, and nature, imagination and individual experience. The Enlightenment and the French Revolution push the shift. The artists to know: Fragonard, David, Ingres, Géricault and Delacroix.",
+    read:[["Textbook 17.1, “Rococo,” p. 455"],["Textbook 17.3, “Neoclassicism and Romanticism,” pp. 463-466"],["Textbook 17.3.1, “Neoclassical Painting in France,” pp. 466-467"],["Smarthistory (Dr. Ashley Bruck Bauer): Fragonard, The Swing","https://smarthistory.org/jean-honore-fragonard-the-swing/"]],
+    watch:[["Smarthistory: talk about the Raft of the Medusa","https://www.youtube.com/watch?v=jlVBaqyGKMs"],["Smarthistory: talk about Ingres' Large Odalisque","https://www.youtube.com/watch?v=PPwz3iaT71M"]],
+    more:[], also:[] },
+  { id:"orient", era:"c. 1810–1910", title:"Orientalism", unit:"Orientalism",
+    question:"How did the West imagine the East, and for what purpose? How did these paintings help uphold Western colonial ideas?",
+    note:"Academic art of the 19th century. European artists painted the Middle East, North Africa and Asia through fantasy and exoticism: invisible brushwork, exotic subjects, detailed architecture and made-up scenes of everyday life, presented as if they were records. The images reflect European assumptions more than the places. Ingres, Gérôme and Delacroix are the main painters, and Osman Hamdi Bey is the Ottoman artist who answers them.",
+    read:[["Textbook 18.2, “Academic and Anti-Academic Art,” with attention to “Art and its Contexts: Orientalism,” p. 486"],["Textbook 18.4, “Realism,” with focus on 18.4.2 “Manet” and 18.4.3 “A Continuing American Tradition”"],["Smarthistory (Dr. Nancy Demerdash): Orientalism","https://smarthistory.org/orientalism/"],["Khan Academy: Orientalism","https://www.khanacademy.org/humanities/becoming-modern/introduction-becoming-modern/issues-in-19th-century-art/a/orientalism"],["Further reading: Linda Nochlin, “The Imaginary Orient” (PDF on Blackboard)"]],
+    watch:[], 
+    more:[["Gérôme, Snake Charmer (image, Clark Art Institute)","https://media.clarkart.edu/1955.51.jpg"],["Gérôme, The Bath (Fine Arts Museums of San Francisco)","https://www.famsf.org/artworks/the-bath"]],
+    also:["Ingres, Large Odalisque (1814) is the bridge from the first class"] },
+  { id:"japan", era:"c. 1800–1900", title:"Japanese Prints, Impressionism & Post-Impressionism", unit:"Japonisme / Primitivism",
+    question:"What new approaches did ukiyo-e prints offer in composition, perspective, color, line and subject, and how are colonial attitudes built into Primitivism?",
+    note:"Japanese ukiyo-e woodblock prints (flat perspective, bold outlines, asymmetry, decorative pattern) reach Europe and change painting. Impressionists and Post-Impressionists leave academic painting for bold color, flattened space, unusual viewpoints and expressive form. Japonisme is the name for that exchange. The class also introduces Primitivism, the colonial habit of treating non-Western art and people as more “primal,” with Gauguin as the test case, and Yuki Kihara's Paradise Camp as a reply.",
+    read:[["Textbook 9.3.4, “Ukiyo-e: Pictures of the Floating World,” p. 229 (including video)"],["Textbook 18.5, “Impressionism,” pp. 501-506, with attention to Mary Cassatt and “Art and its Context: Japonisme”"],["Textbook 18.6, “Post-Impressionism,” pp. 506-510"],["Smarthistory (Dr. Leila Anne Harris): Hokusai, Under the Wave off Kanagawa (The Great Wave)","https://smarthistory.org/hokusai-under-the-wave-off-kanagawa-the-great-wave/"],["Smarthistory (Cramer and Grant): Japonisme","https://smarthistory.org/japonisme/"],["Smarthistory (Cramer and Grant): Primitivism and Modern Art","https://smarthistory.org/primitivism-and-modern-art/"],["Smarthistory (Ben Pollitt): Gauguin, Spirit of the Dead Watching","https://smarthistory.org/gauguin-spirit-of-the-dead-watching/"]],
+    watch:[["Video from the folder","https://www.youtube.com/watch?v=kEubj3c2How"]],
+    more:[["Japonisme (the Met essay)","https://www.metmuseum.org/essays/japonisme"],["The Gauguin Dilemma, Episode 1, 33 min (National Gallery of Australia podcast)","https://nga.gov.au/podcasts/the-gauguin-dilemma/"],["Yuki Kihara, Paradise Camp: Reading Paul Gauguin","https://yukikihara.ws/paradise-camp/reading-paul-gauguin"],["Ocula: Yuki Kihara's Paradise Camp","https://ocula.com/magazine/partnerships/yuki-kihara-and-natalie-king/"]],
+    also:["Cassatt, At the Loge (1878)","Hiroshige, Plum Trees at Kameido (1857) and Sudden Evening Shower at Ohashi Bridge (1857)","Hokusai, Bullfinch and Weeping Cherry (c. 1833)","Utamaro, Three Beauties of the Present Day (1793), a bijin-ga “picture of beauties”","Torii Koyomine, Girl about to Send a Letter (c. 1810)","Kunisada, Shokunin (Artisans), 1857, women making woodblock prints, although in reality few women worked in printmaking","Gauguin, Mahana no Atua (Day of the God), 1894, and Where Do We Come From? What Are We? Where Are We Going? (1897–98)","Yuki Kihara, Fonofono o le Nuanua: Patches of the Rainbow (after Gauguin), 2020","Matisse, Blue Nude (Memory of Biskra), 1907, Fauvism, and Odalisque with Red Culottes, 1921"] },
+  { id:"cubdada", era:"c. 1910–1945", title:"Cubism & Dada: A Radical Age", unit:"Cubism / Dada",
+    question:"How did artists start to challenge traditional ways of representing reality, and what are Picasso and Duchamp asking about representation, perspective and originality?",
+    note:"Cubism breaks the object into geometric forms and several viewpoints and rejects traditional perspective. Analytical Cubism takes things apart into fragments in muted color; Synthetic Cubism builds pictures from collage, pasted paper and everyday materials. Dada, shaped by World War I, is anti-authoritarian and absurd: it attacks the myth of originality, the artist as genius, authorial control and bourgeois culture, which it blamed for the war, and it attacks itself too (“DADA is anti-DADA”).",
+    read:[["Textbook ch. 19, “Looking Forward,” pp. 517-519"],["Textbook 19.1.3, “Cubism,” pp. 522-525"],["Textbook 19.1.5, “Dada,” pp. 529-530"],["Textbook 19.3.7, Picasso's Guernica, p. 543"],["Khan Academy (Cramer and Grant): Primitivism and Modern Art","https://www.khanacademy.org/humanities/art-1010/beginners-guide-20th-c-art/xdc974a79:key-concepts/a/primitivism-and-modern-art"],["Interesting read: Anna Chave, “New Encounters with Les Demoiselles d'Avignon” (PDF on Blackboard)"]],
+    watch:[["Video 1 from the folder","https://www.youtube.com/watch?v=XyLNPumMMTs"],["Video 2 from the folder","https://www.youtube.com/watch?v=1E91KmfiUGY"],["Video 3 from the folder","https://www.youtube.com/watch?v=FmjSUyyc-3M"]],
+    more:[["Les Demoiselles d'Avignon (image on Blackboard, Fordham login)",BB_DEMOISELLES],["Fountain (image on Blackboard, Fordham login)",BB_FOUNTAIN]],
+    also:["Braque, The Portuguese (1911–12), Analytical Cubism","Picasso, La Bouteille de Suze (1912), Bowl with Fruit, Violin and Wineglass (1912) and Still Life with Chair Caning (1912), Synthetic Cubism","Duchamp, Bottle Rack (1914), The Bicycle Wheel (1913/1951), In Advance of a Broken Arm (1915), Traveler's Folding Item (1916), Trébuchet (1917), L.H.O.O.Q. (1917)","Man Ray, Marcel Duchamp as Rrose Sélavy (1920–21) and Belle Haleine (1921)","Duchamp's letter in The Blind Man, “The Richard Mutt Case” (May 1917)"] },
+  { id:"postwar", era:"1945–1970", title:"Postwar American Art", unit:"Abstract Expressionism / Neo-Dada / Pop",
+    question:"How did artists redefine what counts as art, and how do these movements differ in materials, subject and technique?",
+    note:"Three movements after World War II. Abstract Expressionism leaves representation behind completely, and action painting makes the canvas a record of an action; it was promoted internationally by MoMA's International Council as an emblem of the freedoms of liberal democracy. Neo-Dada comes out of Duchamp and asks “can you make work that is not art?”, using assemblage and the combine. Pop Art turns to everyday objects, popular and consumer culture, fame and seriality.",
+    read:[["Textbook 20.2, “The Expanding Art World,” pp. 564-571"],["Smarthistory (Dr. Virginia Spivey): Abstract Expressionism, an introduction","https://smarthistory.org/abstract-expressionism-an-introduction/"],["Smarthistory (Dr. Virginia Spivey): Pop art, an introduction","https://smarthistory.org/pop-art/"],["Smarthistory (Tina Rivers Ryan): Andy Warhol, Marilyn Diptych","https://smarthistory.org/warhol-marilyn-diptych/"]],
+    watch:[["Video 1 from the folder","https://www.youtube.com/watch?v=rQ9LbAsRs0I"],["Video 2 from the folder","https://www.youtube.com/watch?v=J2CtQD3OLRI"],["Khan Academy: Warhol, Gold Marilyn Monroe (1962)","https://www.khanacademy.org/humanities/art-1010/xdc974a79:pop-art/xdc974a79:american-and-european-pop-art/v/warhol-gold-marilyn-monroe-1962"]],
+    more:[],
+    also:["Rauschenberg, Erased de Kooning Drawing (1953), Rebus (1955) and Monogram (1955, the stuffed goat in a tire)","Jasper Johns, Flag (1954–55), Target with Plaster Casts (1955) and Painted Bronze (Beer Cans) (1960)","Richard Hamilton, Just What Is It That Makes Today's Homes So Different, So Appealing? (1956), a collage","Warhol, Campbell's Soup Cans (1962) and Gold Marilyn (1962)","Hamilton's list: Pop is popular, transient, expendable, low cost, mass produced, young, witty, sexy, gimmicky, glamorous, big business"] },
+  { id:"blackatl", era:"2000–present", title:"The Black Atlantic", unit:"Black Atlantic",
+    question:"How do Shonibare, Walker and Akomfrah use material and visual strategies to explore slavery, colonialism, memory, identity and the Black Atlantic, and how does Sharpe's idea of “the wake” help?",
+    note:"Christina Sharpe uses the wake as the continuing aftermath of slavery, which still shapes the present through racism, violence, displacement and systems of power. She gives it three meanings: the track a ship leaves in the water, keeping watch with the dead, and being “woke.” The Black Atlantic connects Africa, Europe and the Americas through slavery, migration and cultural exchange, and contemporary artists use cloth, sugar, film and monuments to make that history visible.",
+    read:[["Christina Sharpe, In the Wake: On Blackness and Being, first chapter (PDF on Blackboard)"]],
+    watch:[["Tate Britain: Exploring the Black Atlantic (watch Episode 1 and Episode 4 for sure)","https://www.tate.org.uk/art/art-terms/b/black-atlantic/exploring-the-black-atlantic"],["Art21: Kara Walker, A Subtlety, or the Marvellous Sugar Baby (9 min 37 s)","https://www.youtube.com/watch?v=sRkP5rcXtys"],["John Akomfrah, Vertigo Sea (video from the slides)","https://www.youtube.com/watch?v=ehd9hzMMia0"]],
+    more:[["Shonibare, A Scramble for Africa (artist's website)","https://yinkashonibare.com/artwork/scramble-for-africa-2003/"],["Walker, A Subtlety (Google Arts & Culture)","https://artsandculture.google.com/asset/a-subtlety-kara-walker/TAEOFCFww_WbDg?hl=en"],["Walker, Fons Americanus (Tate)","https://www.tate.org.uk/art/artists/kara-walker-2674/kara-walkers-fons-americanus"],["Carrie Mae Weems, From Here I Saw What Happened and I Cried (MoMA)","https://www.moma.org/collection/works/91837?artist_id=7177&page=1"],["Carrie Mae Weems, From Here I Saw What Happened (artist's site)","https://www.carriemaeweems.net/fromhereisaw"]],
+    also:["Shonibare, The Swing (after Fragonard), 2001, a headless mannequin in Dutch wax cloth (Tate London)","Shonibare, Gallantry and Criminal Conversation (Parasol), 2002, made for Documenta 2002, curated by Okwui Enwezor","Shonibare, Headless Man Trying to Drink (2005), The War Library (2024), and Nelson's Ship in a Bottle on the Fourth Plinth, Trafalgar Square (2010)","J.M.W. Turner, The Slave Ship (1840), Romanticism","John Akomfrah, Vertigo Sea (2015)","Carrie Mae Weems, From Here I Saw What Happened and I Cried (1995–96)","Victoria Monument outside Buckingham Palace, the monument Fons Americanus answers"] }
+];
+
+// ---------- the 21 focus objects ----------
+// terms get filled in from vocabLink further down
+const objects = [
+  {name:"The Swing", fig:"17-4", sec:"rnr", style:"Rococo", culture:"France", date:"1767", artist:"Jean-Honoré Fragonard",
+   medium:"Oil on canvas, 81 x 64.2 cm (Wallace Collection, London)",
+   visual:"A young woman in a billowing pink silk dress kicks off a shoe at the top of a swing, an older man works the ropes from the shadows, and a young man hides in the bushes looking up at her. Soft pastel color, feathery foliage, putti sculptures in the garden.",
+   hist:"A private commission for a wealthy patron, painted for pleasure, not for a church or a king. The scene is a fête galante: elegant people at leisure in a garden, flirting.",
+   sig:"Everything is soft and light: pastel pink and green, a dreamy garden, a flirtatious secret with no serious story. The swing is a game of pleasure, the sculpted putti (one with a finger to its lips) hint at secrecy, and the older man pushing the ropes does not see what the lover sees. Importance: it is the Rococo at its most playful, a picture of leisure, decoration and flirtation for the French elite in the decades before the Revolution. That frivolity is exactly what Neoclassicism rejects, and it is why Shonibare later remade it with a headless mannequin in Dutch wax cloth.",
+   why:"Rococo pleasure and aristocratic leisure, the opposite of Neoclassical duty.", tags:["beauty","gender","power","pleasure"], wiki:"The Swing (Fragonard)",
+   links:[["Smarthistory: Fragonard, The Swing","https://smarthistory.org/jean-honore-fragonard-the-swing/"]]},
+
+  {name:"Oath of the Horatii", fig:"17-14", sec:"rnr", style:"Neoclassicism", culture:"France (painted in Rome, shown in Paris)", date:"1784–1785", artist:"Jacques-Louis David",
+   medium:"Oil on canvas, 10'8 3/8\" x 14' (Musée du Louvre, Paris)",
+   visual:"Three brothers stretch their arms in one stiff line toward the swords their father holds up; at the right the women collapse in soft curves. A stark Roman interior with three round arches, hard even light, crisp outlines, a shallow stage-like space.",
+   hist:"The legend of the Horatii of Rome, who swear to fight the Curiatii of Alba Longa even though the two families are linked by marriage. Made at the time of the Enlightenment, a few years before the French Revolution.",
+   sig:"Everything is order: symmetry, balance, a flat stage, straight lines and angled men against curved, grieving women. The men choose duty to the state over family feeling and the women carry the cost. The classical theme, clear drawing and idealized bodies make it the textbook Neoclassical painting. Importance: it turns Enlightenment reason and civic virtue into an image of stern sacrifice, a mood that fit the coming Revolution, and it is the sharpest contrast to Fragonard's The Swing: duty instead of pleasure, line instead of softness.",
+   why:"Neoclassical order and civic duty, an Enlightenment answer to Rococo play.", tags:["reason","politics","gender","beauty"], wiki:"Oath of the Horatii", links:[]},
+
+  {name:"Large Odalisque", fig:"17-16", sec:"rnr", style:"Neoclassicism with an Orientalist subject", culture:"France", date:"1814", artist:"Jean-Auguste-Dominique Ingres",
+   medium:"Oil on canvas, approx. 35 x 64\" (Musée du Louvre, Paris)",
+   visual:"A nude seen from behind turns to look at the viewer. The back is stretched impossibly long. A turban, a peacock-feather fan, a hookah and blue silk surround her, and the surface is smooth and porcelain-like with no visible brushstrokes.",
+   hist:"An odalisque is a woman of the harem. The picture shows Ingres' Neoclassical love of line and idealization put to work on an imagined East; the elongated back is a deliberate choice for elegance.",
+   sig:"A reclining nude built from long, graceful outlines and a polished surface, with an Eastern setting of fabrics and props that tells the European viewer this is a harem. The anatomy is bent for beauty instead of accuracy. Importance: it shows that Neoclassical discipline could serve an exotic fantasy, so it links the first class to Orientalism (the harem, the odalisque, the female body offered to a male viewer). Matisse's Odalisque with Red Culottes (1921) comes back to the same type.",
+   why:"Neoclassical line used for an Orientalist harem fantasy.", tags:["gender","empire","beauty","fantasy"], wiki:"Grande Odalisque",
+   links:[["Smarthistory video: Ingres, Large Odalisque","https://www.youtube.com/watch?v=PPwz3iaT71M"]]},
+
+  {name:"The Raft of the Medusa", fig:"17-20", sec:"rnr", style:"Romanticism", culture:"France", date:"1818–1819", artist:"Théodore Géricault",
+   medium:"Oil on canvas, 16'1\" x 23'6\" (Musée du Louvre, Paris)",
+   visual:"A pyramid of exhausted and dead survivors on a storm-tossed raft, thrust along a diagonal toward a Black man at the peak who waves a cloth at a tiny ship on the horizon. Dark chiaroscuro, raw anatomy, a huge canvas with near life-size figures.",
+   hist:"Based on the 1816 wreck of the French naval ship Méduse, whose officers abandoned about 150 people on a raft; only about 15 survived. The scandal embarrassed the French government, and Géricault interviewed survivors and studied the dead to get it right.",
+   sig:"A contemporary disaster painted at the scale usually kept for heroes and history. Violent diagonals, dark and light, despair and a flicker of hope. Importance: this is Romanticism: emotion, drama, individual suffering and the power of nature over order and reason, with a political edge because it indicts a government's failure. It is the emotional opposite of the Oath of the Horatii, and the Black figure at the top connects forward to Turner's Slave Ship and the Black Atlantic.",
+   why:"Romantic emotion and drama, and a real disaster used as political protest.", tags:["emotion","politics","nature","memory"], wiki:"The Raft of the Medusa",
+   links:[["Smarthistory video: Raft of the Medusa","https://www.youtube.com/watch?v=jlVBaqyGKMs"]]},
+
+  {name:"Snake Charmer", fig:"18-5", sec:"orient", style:"Orientalism (academic art)", culture:"France, imagining the Middle East and North Africa", date:"c. 1879", artist:"Jean-Léon Gérôme",
+   medium:"Oil on canvas (Clark Art Institute)",
+   visual:"A nude boy seen from behind holds a python around his body while a crowd of armed men sits against a wall of intricate tilework. Invisible brushwork, meticulous detail, a cool, still light.",
+   hist:"Painted in Paris from sketches, photographs and props. The detail looks like a record but is a composite and an invention, which is why the picture is a standard example in critiques of Orientalism (it is the image used on the cover of Edward Said's book).",
+   sig:"The smooth, exact finish and ethnographic detail make an invented scene look like documentation: dress, weapons and tiles gathered from different places and periods. The viewer is placed as a European observer of a passive, strange, sensual East. Importance: it shows how Orientalist painting presented fantasy as fact and so supported colonial ideas about the East, which is the argument in Nochlin's “The Imaginary Orient.”",
+   why:"Invented “ethnographic” detail that makes the East look exotic and passive.", tags:["empire","fantasy","gender","representation"], wiki:"The Snake Charmer (Gérôme)",
+   links:[["Image: Clark Art Institute","https://media.clarkart.edu/1955.51.jpg"],["Smarthistory: Orientalism","https://smarthistory.org/orientalism/"],["Khan Academy: Orientalism","https://www.khanacademy.org/humanities/becoming-modern/introduction-becoming-modern/issues-in-19th-century-art/a/orientalism"]]},
+
+  {name:"The Bath", fig:"—", sec:"orient", style:"Orientalism (academic art)", culture:"France, imagining a harem or bathhouse", date:"c. 1880–1886", artist:"Jean-Léon Gérôme",
+   medium:"Oil on canvas",
+   visual:"A nude bather in a richly tiled bath interior, rendered in the same smooth, invisible brushwork and careful architectural detail as the Snake Charmer.",
+   hist:"The harem was a closed women's space that Western men could not enter, so scenes like this are imagined. Gérôme paints them with the authority of precise detail.",
+   sig:"A private female space turned into a spectacle for a male European viewer, the harem fantasy in its purest form. Everything is precise, so it feels true. Importance: it shows how Orientalism joined sensuality, exoticism and an air of documentary truth, and it pairs with the Large Odalisque as the way the West pictured the harem and the Eastern woman's body.",
+   why:"The harem as a European fantasy, painted to look like fact.", tags:["empire","gender","fantasy"], wiki:null,
+   links:[["Image: Fine Arts Museums of San Francisco","https://www.famsf.org/artworks/the-bath"],["Smarthistory: Orientalism","https://smarthistory.org/orientalism/"]]},
+
+  {name:"The Babylonian Marriage Market", fig:"—", sec:"orient", style:"Orientalism (academic art)", culture:"England, imagining ancient Babylon", date:"1875", artist:"Edwin Long",
+   medium:"Oil on canvas",
+   visual:"Women lined up on a platform at a crowded auction in an invented ancient Babylon; the most beautiful sit at the front while buyers bid. Elaborate costumes, patterned fabrics and archaeological-looking detail.",
+   hist:"Drawn from a story in the ancient Greek historian Herodotus about marriageable women being sold in Babylon. The picture was very popular and reportedly sold for a record price.",
+   sig:"An ancient story staged as a lavish spectacle with scholarly looking props. Women are shown as objects for sale and for the viewer's gaze, and “the East” is pushed into a distant, backward past. Importance: it is exoticism at work, producing a fictional East of markets, harems and women for sale that flatters European ideas of civilization, and it is the key Orientalist example set against Osman Hamdi Bey.",
+   why:"Exoticism and a fictional East, with women as commodities.", tags:["empire","gender","fantasy","commodity"], wiki:"The Babylonian Marriage Market",
+   links:[["Smarthistory: Orientalism","https://smarthistory.org/orientalism/"]]},
+
+  {name:"Door of the Grand Mosque of Bursa", fig:"—", sec:"orient", style:"Academic realism by an Ottoman painter", culture:"Ottoman Empire", date:"1881", artist:"Osman Hamdi Bey",
+   medium:"Oil on canvas",
+   visual:"Precisely rendered carved stone doorway and surrounding architecture, in the smooth academic finish the artist learned in Paris.",
+   hist:"Osman Hamdi Bey was an Ottoman painter who trained in Paris, studied with Gérôme and was also an archaeologist who founded the Istanbul Archaeological Museum and the Academy of Fine Arts.",
+   sig:"Same academic technique and same subject region as Gérôme, but painted by someone from that culture. The building is a real, dignified religious place, not a stage for fantasy. Importance: it answers Orientalism from the inside and shows that the “East” was also an artist and an authority; it is the contrast that proves what is invented in the other three Orientalist works.",
+   why:"An Ottoman insider's view that answers Orientalist fantasy.", tags:["empire","identity","representation"], wiki:null,
+   links:[["Khan Academy: Orientalism","https://www.khanacademy.org/humanities/becoming-modern/introduction-becoming-modern/issues-in-19th-century-art/a/orientalism"]]},
+
+  {name:"The Great Wave off Kanagawa", fig:"9-29", sec:"japan", style:"Ukiyo-e (Edo period Japan)", culture:"Japan", date:"c. 1831", artist:"Katsushika Hokusai",
+   medium:"Woodblock print, from the series Thirty-Six Views of Mount Fuji (The Metropolitan Museum of Art)",
+   visual:"A huge claw-edged wave curls over three boats of rowers while Mount Fuji sits small and calm in the distance. Flat areas of color, bold outlines, strong blue, a lopsided composition with no single vanishing point.",
+   hist:"Ukiyo-e means “pictures of the floating world”: affordable woodblock prints of popular culture, made as many impressions for a growing city audience. Japan opened to Western trade in the 1850s, and prints like this reached Europe.",
+   sig:"Nature towers over human beings, and the picture does it with flat color, strong outline and an asymmetrical composition. Importance: it is the key ukiyo-e work and the model for what European artists loved in Japanese prints, so it opens the door to Japonisme and to Impressionist and Post-Impressionist experiments with flattened space, unusual viewpoints and decorative pattern.",
+   why:"The ukiyo-e print that European artists borrowed from (Japonisme).", tags:["nature","exchange","modernity","commodity"], wiki:"The Great Wave off Kanagawa",
+   links:[["Image: The Met","https://images.metmuseum.org/CRDImages/as/original/DP130155.jpg"],["Smarthistory: Hokusai, Great Wave","https://smarthistory.org/hokusai-under-the-wave-off-kanagawa-the-great-wave/"],["Met essay: Japonisme","https://www.metmuseum.org/essays/japonisme"]]},
+
+  {name:"Woman Bathing", fig:"8-32", sec:"japan", style:"Impressionism with Japonisme", culture:"United States and France", date:"1890–1891", artist:"Mary Cassatt",
+   medium:"Color print (drypoint and aquatint)",
+   visual:"A woman leans over a wash basin in a domestic interior. Flat areas of color, bold outline, patterned wallpaper and dress, a tilted floor, a cropped and off-center composition.",
+   hist:"Cassatt was an American woman working in the Impressionist circle in Paris. She made a set of color prints after seeing Japanese woodblock prints, borrowing their devices.",
+   sig:"An everyday moment in a woman's private world, drawn with Japanese print devices: flat color, pattern, asymmetry and tilted space. The woman is absorbed in her own task, not posed for a male viewer. Importance: it shows Japonisme in practice and Impressionism's focus on modern life, and a woman artist depicting women's lives from the inside. At the Loge (1878) from the slides shows another Impressionist handling of looking.",
+   why:"Impressionist modern life plus Japanese print design, from a woman artist.", tags:["exchange","gender","modernity","identity"], wiki:null,
+   links:[["Image on Blackboard (Fordham login)",BB_CASSATT],["Smarthistory: Japonisme","https://smarthistory.org/japonisme/"],["Met essay: Japonisme","https://www.metmuseum.org/essays/japonisme"]]},
+
+  {name:"Flowering Plum Orchard (after Hiroshige)", fig:"—", sec:"japan", style:"Post-Impressionism with Japonisme", culture:"Netherlands, working in France", date:"1887", artist:"Vincent van Gogh",
+   medium:"Oil on canvas (Van Gogh Museum, Amsterdam)",
+   visual:"A blossoming plum tree cuts through the foreground in thick oil paint. Flat bold color, heavy outlines and a border of calligraphy-like characters, all copied from a Japanese print.",
+   hist:"A direct copy of Hiroshige's Plum Garden at Kameido (1857), which van Gogh knew from the Japanese prints he collected in Paris.",
+   sig:"A European painter translating a woodblock print into oil, learning from its flat color, bold line and cropped viewpoint. The border and signs imitate the Japanese original. Importance: it is the clearest example of Japonisme as an exchange and a step from Impressionism toward Post-Impressionism's expressive color and form; it shows how copying taught van Gogh a new way of building a picture.",
+   why:"Direct proof of Japanese print influence on Post-Impressionist color and line.", tags:["exchange","modernity","nature"], wiki:"Flowering Plum Tree (after Hiroshige)",
+   links:[["Van Gogh Museum","https://www.vangoghmuseum.nl/en/collection/s0115v1962"],["Smarthistory: Japonisme","https://smarthistory.org/japonisme/"]]},
+
+  {name:"Spirit of the Dead Watching", fig:"—", sec:"japan", style:"Post-Impressionism, Primitivism", culture:"France, working in colonial Tahiti", date:"1892", artist:"Paul Gauguin",
+   medium:"Oil on burlap, 28.5 x 36.3 in (Buffalo AKG Art Museum)",
+   visual:"A nude girl lies face-down on a bed with wide, frightened eyes, and a dark figure, the spirit, stands behind her. Flat shapes and strong yellows, purples and blues, not natural color.",
+   hist:"Gauguin left France for French-ruled Tahiti seeking an “untouched” culture. The Tahitian beliefs and the sitter are filtered through his imagination, and he took a very young Tahitian girl as his partner, which is why the Gauguin Dilemma podcast asks whether to keep showing his work.",
+   sig:"Expressive, flat color and simplified form, used to invent a “primitive” world of spirits and passion for European buyers. Importance: it is the central example of Primitivism: Western artists treating non-Western people and art as more “primal,” which carries colonial attitudes into modern art. Compare it with Orientalism (both imagine an Other), and with Yuki Kihara's Paradise Camp, which reclaims Gauguin's images from a Sāmoan, fa'afafine perspective.",
+   why:"Primitivism: expressive color and an invented “primitive” Tahiti, with colonial attitudes.", tags:["empire","gender","fantasy","identity"], wiki:"Spirit of the Dead Watching",
+   links:[["Buffalo AKG Art Museum","https://buffaloakg.org/artworks/19651-mana%C3%B2-tupapa%C3%BA-spirit-dead-watching"],["Smarthistory: Gauguin, Spirit of the Dead Watching","https://smarthistory.org/gauguin-spirit-of-the-dead-watching/"],["Smarthistory: Primitivism and Modern Art","https://smarthistory.org/primitivism-and-modern-art/"],["The Gauguin Dilemma (podcast)","https://nga.gov.au/podcasts/the-gauguin-dilemma/"],["Yuki Kihara: Reading Paul Gauguin","https://yukikihara.ws/paradise-camp/reading-paul-gauguin"]]},
+
+  {name:"Les Demoiselles d'Avignon", fig:"19-7", sec:"cubdada", style:"Early Cubism, Primitivism", culture:"Spain, working in Paris", date:"1907", artist:"Pablo Picasso",
+   medium:"Oil on canvas (Museum of Modern Art, New York)",
+   visual:"Five angular nude women with faceted bodies in a shallow, shattered space. Two faces on the right look like African masks. All five stare out at the viewer, and there is no single perspective.",
+   hist:"The title refers to women in a brothel on a street in Barcelona. Picasso drew on Iberian sculpture and on African masks he saw in Paris, the kind of borrowing the Primitivism readings discuss.",
+   sig:"Picasso drops Renaissance perspective and the idealized nude for geometric planes and several viewpoints. The confrontational stares reverse the passive nude of Ingres or Titian. Importance: it is the opening move of Cubism and a major example of Primitivism: it takes the look of African masks without their context, a point developed in Chave's reading. It starts the modern break with traditional representation that the unit is about.",
+   why:"The break with perspective that starts Cubism, and Primitivism in Paris.", tags:["modernity","gender","exchange","empire"], wiki:"Les Demoiselles d'Avignon",
+   links:[["Image on Blackboard (Fordham login)",BB_DEMOISELLES],["Khan Academy: Primitivism and Modern Art","https://www.khanacademy.org/humanities/art-1010/beginners-guide-20th-c-art/xdc974a79:key-concepts/a/primitivism-and-modern-art"]]},
+
+  {name:"Fountain", fig:"19-16", sec:"cubdada", style:"Dada (readymade)", culture:"United States (New York), by a French artist", date:"1917", artist:"Marcel Duchamp (as “R. Mutt”)",
+   medium:"Porcelain urinal and enamel paint; the original is lost, the Philadelphia Museum of Art version dates from 1964",
+   visual:"An ordinary white porcelain urinal turned on its back and signed “R. Mutt 1917,” photographed by Alfred Stieglitz.",
+   hist:"Submitted to a New York exhibition that was open to any artist who paid six dollars, and refused. Duchamp defended it anonymously in The Blind Man: “He CHOSE it. He took an ordinary article of life, placed it so that its useful significance disappeared under the new title and point of view.” Dada grew out of World War I and blamed bourgeois culture for the war.",
+   sig:"A readymade: a mass-produced object chosen, not made, and given a new title and viewpoint. It attacks the myth of originality, the artist as genius, craft skill and authorial control, and asks what counts as art at all (“DADA is anti-DADA”). Importance: it opens the door to conceptual and Neo-Dada art, from Rauschenberg's combines to Warhol, and the idea of appropriation.",
+   why:"The readymade: art as a choice, not craft; attacks originality and the artist as genius.", tags:["modernity","commodity","authorship","politics"], wiki:"Fountain (Duchamp)",
+   links:[["Image on Blackboard (Fordham login)",BB_FOUNTAIN]]},
+
+  {name:"Guernica", fig:"19-32", sec:"cubdada", style:"Cubism used for political protest", culture:"Spain, painted in Paris", date:"1937", artist:"Pablo Picasso",
+   medium:"Oil on canvas, 11'6\" x 25'8\" (Museo Reina Sofía, Madrid)",
+   visual:"A huge canvas in black, white and gray: a mother screams over a dead child, a horse is speared, a bull looms, a soldier lies with a broken sword, and a bare light bulb sits at the top. Flattened, fragmented bodies.",
+   hist:"Made for the Spanish Republic's pavilion at the 1937 Paris World's Fair after the bombing of the Basque town of Guernica during the Spanish Civil War, carried out by German and Italian planes supporting Franco.",
+   sig:"Cubist fragmentation and flat shapes used to show the chaos and pain of civilians under attack, in a color scheme like a newspaper photograph. Importance: it shows modern art addressing a real political atrocity and became a lasting anti-war image. It is the modern answer to the Raft of the Medusa, a huge canvas of public suffering made as protest.",
+   why:"Cubist fragmentation turned into anti-war protest.", tags:["politics","emotion","modernity","memory"], wiki:"Guernica (Picasso)", links:[]},
+
+  {name:"Autumn Rhythm (Number 30)", fig:"20-2", sec:"postwar", style:"Abstract Expressionism (action painting)", culture:"United States", date:"1950", artist:"Jackson Pollock",
+   medium:"Oil on canvas, 8'9\" x 17'3\" (The Metropolitan Museum of Art)",
+   visual:"A huge horizontal canvas covered in dripped and poured lines of black, white and brown, an even all-over web with no figure and no focal point.",
+   hist:"Pollock laid the canvas on the floor and moved around and across it. Hans Namuth's photographs made the artist a famous figure. MoMA's International Council promoted Abstract Expressionism abroad as an emblem of the freedoms of liberal democracy.",
+   sig:"Action painting: the canvas becomes a record of an action, with gesture and the look of spontaneity, and no representation at all. Importance: it is the break from figuration that defines the first postwar movement, tied to Existentialism and to Cold War ideas of individual freedom. It is also the foil for Neo-Dada and Pop, which bring everyday objects back.",
+   why:"Action painting: the canvas as a record of the artist's action, leaving representation behind.", tags:["modernity","freedom","emotion","abstraction"], wiki:"Autumn Rhythm (Number 30)",
+   links:[["Smarthistory: Abstract Expressionism, an introduction","https://smarthistory.org/abstract-expressionism-an-introduction/"]]},
+
+  {name:"Canyon", fig:"20-10", sec:"postwar", style:"Neo-Dada (combine)", culture:"United States", date:"1959", artist:"Robert Rauschenberg",
+   medium:"Combine painting: oil, pencil, paper, metal, photograph, fabric, wood on canvas, plus buttons, mirror, a taxidermied eagle, cardboard, a pillow and a paint tube (Museum of Modern Art, New York)",
+   visual:"A messy painted surface with attached photographs, fabric and a mirror; a stuffed bald eagle with outspread wings juts out from the bottom, and a pillow hangs below.",
+   hist:"Neo-Dada picks up Duchamp's question: can you make work that is not art? Rauschenberg gathered objects from the street. The dancer Yvonne Rainer remembered laughing at his goat piece because it was “so refreshing after Abstract Expressionism.”",
+   sig:"A combine: a blend of painting and sculpture made from assemblage of everyday found objects, where an object can become a sign and the reverse. It is irreverent after the seriousness of Abstract Expressionism. Importance: it pushes art into everyday life and popular culture, links Dada to Pop, and keeps the painterly gesture while taking in the world's junk (including a national symbol, the eagle).",
+   why:"Neo-Dada combine: found objects and painting blended, art meets everyday life.", tags:["modernity","commodity","authorship","everyday"], wiki:"Canyon (Rauschenberg)", links:[]},
+
+  {name:"Marilyn Diptych", fig:"20-16", sec:"postwar", style:"Pop Art", culture:"United States", date:"1962", artist:"Andy Warhol",
+   medium:"Oil, acrylic and silkscreen on enamel on canvas, two panels each 6'10\" x 4'9\" (Tate, London)",
+   visual:"The same publicity photo of Marilyn Monroe repeated fifty times in two panels. The left is in garish color, the right in black and white that fades and smears.",
+   hist:"Made in 1962, the year Monroe died. Warhol used silk screen printing to reproduce an existing publicity photo, and his studio was known as The Factory. Pop Art looks to popular culture, and Richard Hamilton's definition is “popular, transient, expendable, low cost, mass produced, young, witty, sexy, gimmicky, glamorous, big business.”",
+   sig:"Seriality and repetition turn a person into a commodity: a famous face reproduced like a product, flat and garish. The fading right panel suggests how fame and the image wear out. Importance: it is the Pop Art key work on celebrity, consumer culture and the cult of personality, and it shows a method (silk screen) that blurs the artist's hand and mass production, the opposite of Pollock.",
+   why:"Pop: fame as a commodity, made by silk screen repetition.", tags:["commodity","modernity","gender","everyday"], wiki:"Marilyn Diptych",
+   links:[["Smarthistory: Warhol, Marilyn Diptych","https://smarthistory.org/warhol-marilyn-diptych/"],["Smarthistory: Pop art","https://smarthistory.org/pop-art/"],["Khan Academy video: Warhol, Gold Marilyn","https://www.khanacademy.org/humanities/art-1010/xdc974a79:pop-art/xdc974a79:american-and-european-pop-art/v/warhol-gold-marilyn-monroe-1962"]]},
+
+  {name:"A Scramble for Africa", fig:"16-21", sec:"blackatl", style:"Contemporary art, Black Atlantic", culture:"Britain and Nigeria (British-Nigerian artist)", date:"2003", artist:"Yinka Shonibare",
+   medium:"14 life-size fiberglass mannequins, 14 chairs, a table and Dutch wax-printed cotton (The Pinnell Collection, Dallas)",
+   visual:"Fourteen headless mannequins in Victorian-style dress made of bright Dutch wax cloth, seated and standing around a long table with a map of Africa on it.",
+   hist:"The title refers to the Scramble for Africa, when European powers divided the continent, most famously at the Berlin Conference of 1884–85, without African participation. Shonibare also remade Fragonard's The Swing as a headless mannequin (2001).",
+   sig:"Headless men carve up a map: decision makers with no face and no accountability, in a fabric that is itself a product of empire. Dutch wax cloth was industrially printed in Europe in imitation of Indonesian batik and sold in West Africa, where it now reads as African, so the cloth embodies cultural hybridity. Importance: it makes colonialism, the Black Atlantic and the borrowed, mixed nature of identity visible in one table.",
+   why:"Colonialism and cultural hybridity, told with Dutch wax cloth and headless figures.", tags:["empire","identity","exchange","politics"], wiki:null,
+   links:[["Artist's website","https://yinkashonibare.com/artwork/scramble-for-africa-2003/"],["Tate: Exploring the Black Atlantic","https://www.tate.org.uk/art/art-terms/b/black-atlantic/exploring-the-black-atlantic"]]},
+
+  {name:"A Subtlety, or the Marvelous Sugar Baby", fig:"—", sec:"blackatl", style:"Contemporary art, site-specific installation", culture:"United States", date:"2014", artist:"Kara Walker",
+   medium:"Refined sugar, polystyrene and molasses, site-specific installation at the Domino Sugar Factory, Brooklyn; commissioned by Creative Time",
+   visual:"A gigantic white sphinx-like figure with a Black woman's head, a kerchief and a crouching lion's body, made of sugar, with small molasses-colored boy figures carrying baskets nearby, inside a huge factory.",
+   hist:"Made in the old Domino Sugar Factory before it was demolished. The full title honors the unpaid and overworked artisans who refined sugar. A “subtlety” was an elaborate sugar sculpture at a medieval feast.",
+   sig:"Sugar stands for slavery: the sweet goods of the Atlantic economy were produced by enslaved labor. The Black female body is shown both as monument and as raw material, in a site where the history is literally in the walls. Importance: it is a key work on the transatlantic slave trade and historical memory, and Sharpe's idea of the wake: the past is not over, and it shapes the present.",
+   why:"Sugar as the material memory of slavery, in a site-specific monument.", tags:["memory","commodity","identity","empire"], wiki:"A Subtlety",
+   links:[["Google Arts & Culture","https://artsandculture.google.com/asset/a-subtlety-kara-walker/TAEOFCFww_WbDg?hl=en"],["Art21 video: Kara Walker, A Subtlety","https://www.youtube.com/watch?v=sRkP5rcXtys"]]},
+
+  {name:"Fons Americanus", fig:"—", sec:"blackatl", style:"Contemporary art, monumental sculpture", culture:"United States, shown in London", date:"2019–2020 (Tate Modern, Feb. 2020)", artist:"Kara Walker",
+   medium:"Monumental fountain installation in the Turbine Hall, Tate Modern",
+   visual:"A towering white fountain, shaped like a monument, with figures and a scene of the sea, a ship and drowning bodies. Fons means fountain.",
+   hist:"Walker's answer to the Victoria Monument outside Buckingham Palace, which celebrates the British Empire. It was made for a London museum, at the center of the old imperial power.",
+   sig:"It borrows the form of an imperial monument and fills it with the story it leaves out: the Atlantic, the Middle Passage and the lives lost in the slave trade. Importance: it is a counter-monument. It joins Africa, Europe and the Americas in one object, which is the idea of the Black Atlantic, and it uses Sharpe's wake literally, with water, a ship and watching the dead.",
+   why:"A counter-monument to empire that puts the Middle Passage at the center.", tags:["memory","empire","politics","identity"], wiki:"Fons Americanus",
+   links:[["Tate: Kara Walker, Fons Americanus","https://www.tate.org.uk/art/artists/kara-walker-2674/kara-walkers-fons-americanus"]]}
+];
+
+// ---------- vocabulary: [term, section id, definition] ----------
+const vocab = [
+  ["Neoclassicism","rnr","A style, strongest in the later 1700s, that revives the look and ideals of ancient Greece and Rome: order, balance, symmetry, clear line, idealized figures and serious moral subjects."],
+  ["Rococo","rnr","An elegant, decorative 18th-century style of pastel colors, light touch, playful subjects and aristocratic leisure."],
+  ["Romanticism","rnr","A movement (c. 1780–1850) that values emotional intensity, drama, expressive color, nature, imagination and individual experience over order and reason."],
+  ["Enlightenment","rnr","The 18th-century movement that put faith in reason, science and individual rights; it fed Neoclassical ideals and the French Revolution."],
+  ["fête galante","rnr","“Gallant party”: a scene of elegant aristocrats flirting and relaxing outdoors, a favorite Rococo subject."],
+  ["pastel / pastel colors","rnr","Soft, pale, light-toned colors such as pink, pale blue and light green, typical of the Rococo palette."],
+  ["putti","rnr","Plural of putto: chubby naked child figures, like winged cherubs, used as decoration in Rococo and earlier art."],
+  ["Orientalism","orient","The Western habit, strongest in the 1800s, of picturing the Middle East, North Africa and Asia as exotic, sensual and unchanging, through fantasy that supported colonial attitudes."],
+  ["exoticism","orient","A fascination with places and people seen as strange, foreign and alluring, shown for the pleasure of the home audience."],
+  ["ethnography","orient","The study and description of a people's way of life; Orientalist paintings borrowed its look of detailed documentation while inventing much of what they showed."],
+  ["harem","orient","The private women's quarters of a household in some Muslim societies; Western men could not enter, so European artists imagined it as a place of leisure and sensuality."],
+  ["odalisque","orient","A woman of the harem, shown in European painting as a reclining nude for the viewer's gaze."],
+  ["Impressionism","japan","A 19th-century movement that paints modern life and fleeting effects of light in loose, visible touches, breaking with academic finish."],
+  ["Post-Impressionism","japan","Artists after the Impressionists (van Gogh, Gauguin) who keep bright color but push toward expressive color, bold form and personal meaning."],
+  ["Ukiyo-e","japan","“Pictures of the floating world”: Japanese woodblock prints of actors, beauties, landscapes and daily life, made in many copies for a city audience."],
+  ["Japonisme","japan","The 19th-century European craze for Japanese art, especially prints, and its influence on Western painting."],
+  ["plein air","japan","French for “open air”: painting outdoors, directly from the scene, as the Impressionists did."],
+  ["asymmetrical composition","japan","An off-balance arrangement with the main elements pushed to one side or cropped, as in Japanese prints, instead of a centered, symmetrical design."],
+  ["expressive color","japan","Color chosen for feeling and effect, not to match what the eye sees."],
+  ["Primitivism","japan","The Western modernist habit of treating non-Western and Indigenous art and people as more “primal” or pure, which carries colonial attitudes into art."],
+  ["Analytical Cubism","cubdada","The first phase of Cubism (c. 1909–12): objects broken into fragments and several viewpoints, in muted browns and grays."],
+  ["Synthetic Cubism","cubdada","The later phase of Cubism (from c. 1912): flatter, brighter shapes built up from collage, pasted paper and everyday materials."],
+  ["fragmentation","cubdada","Breaking a subject into pieces and showing them from different angles at once instead of one fixed viewpoint."],
+  ["collage","cubdada","Making a picture by gluing paper, fabric or other found materials onto a surface."],
+  ["readymade","cubdada","An ordinary manufactured object chosen by an artist and presented as art, with little or no change (Duchamp). The idea returns in Neo-Dada."],
+  ["appropriation","cubdada","Taking an existing object or image and using it in a new work as your own statement."],
+  ["action painting","postwar","Painting where the canvas is an arena and the finished work is the record of the artist's gestures (Pollock)."],
+  ["commodity","postwar","A thing made to be bought and sold; Pop Art treats images, fame and even art as commodities."],
+  ["vernacular","postwar","The everyday, common language of a place: in art, imagery and materials from ordinary life and popular culture instead of high art."],
+  ["combine","postwar","Rauschenberg's term for works that blend painting and sculpture by attaching found objects to the canvas."],
+  ["silk screen printing","postwar","A printing method that pushes ink through a stencil on a mesh screen, allowing the same image to be repeated quickly (Warhol)."],
+  ["diaspora","blackatl","A people scattered from their homeland, and the communities and culture they build elsewhere; here, the African diaspora."],
+  ["Black Atlantic","blackatl","The cultural and historical world that connects Africa, Europe and the Americas through the slave trade, migration and exchange."],
+  ["Middle Passage","blackatl","The forced sea voyage across the Atlantic that carried enslaved Africans to the Americas."],
+  ["Transatlantic slave trade","blackatl","The trade of the 1500s–1800s that forcibly shipped millions of enslaved Africans to the Americas to produce goods like sugar."],
+  ["colonialism","blackatl","One power taking control of another people's land and resources and ruling them, as in the European Scramble for Africa."],
+  ["cultural hybridity","blackatl","The mixing of cultures into something new that cannot be traced to one source."],
+  ["historical memory","blackatl","How a society remembers, forgets and re-tells the past, including through monuments and art."],
+  ["Dutch wax cloth","blackatl","Brightly patterned cotton printed with a wax-resist method, made in Europe in imitation of Indonesian batik and sold in West Africa, now read as African."]
+];
+
+// term -> [focus object, how to use it]
+const vocabLink = {
+  "Neoclassicism":["Oath of the Horatii","Stern Roman subject, symmetry, hard line and a flat stage; duty over feeling."],
+  "Rococo":["The Swing","Pastel color, a garden flirtation and leisure for the elite."],
+  "Romanticism":["The Raft of the Medusa","Raw emotion, diagonals, dark and light drama and a real disaster at epic scale."],
+  "Enlightenment":["Oath of the Horatii","Reason and civic virtue turned into a stern classical lesson, just before the Revolution."],
+  "fête galante":["The Swing","Elegant people flirting in a garden: the Swing is the standard example."],
+  "pastel / pastel colors":["The Swing","Pink silk and pale green foliage create the soft Rococo mood."],
+  "putti":["The Swing","Sculpted putti in the garden, one with a finger to its lips, hint at the secret."],
+  "Orientalism":["Snake Charmer","An invented East presented with documentary detail for a European viewer."],
+  "exoticism":["The Babylonian Marriage Market","An ancient, foreign spectacle with women for sale, staged for English viewers."],
+  "ethnography":["Door of the Grand Mosque of Bursa","Careful architectural detail looks like a record, but here it is made by an Ottoman insider. Contrast it with Gérôme's invented “ethnographic” scenes."],
+  "harem":["The Bath","A closed women's space that Western men imagined and painted as a spectacle."],
+  "odalisque":["Large Odalisque","A harem woman reclining for the viewer, drawn with Ingres' smooth line."],
+  "Impressionism":["Woman Bathing","Modern life from a woman's world, in the Impressionist circle."],
+  "Post-Impressionism":["Flowering Plum Orchard (after Hiroshige)","Van Gogh keeps bright color but pushes it toward expressive form and bold line."],
+  "Ukiyo-e":["The Great Wave off Kanagawa","A mass-produced Japanese woodblock print of the floating world's popular culture."],
+  "Japonisme":["Woman Bathing","Cassatt borrows flat color, pattern and cropping from Japanese prints. (Van Gogh's plum orchard is the second example.)"],
+  "plein air":["Woman Bathing","No focus object is a true outdoor painting; define it by the Impressionist habit and use Cassatt as a contrast, since her scene is a private interior."],
+  "asymmetrical composition":["The Great Wave off Kanagawa","The wave fills one side and Fuji sits small off to the other; no central vanishing point."],
+  "expressive color":["Flowering Plum Orchard (after Hiroshige)","Flat, bold color chosen for effect, borrowed from the Hiroshige print. (Gauguin's yellows and purples are the second example.)"],
+  "Primitivism":["Spirit of the Dead Watching","Gauguin invents a “primitive” Tahiti for a European market, with colonial attitudes built in."],
+  "Analytical Cubism":["Les Demoiselles d'Avignon","Demoiselles points toward it with faceted planes and multiple viewpoints. For a true example, name Braque's The Portuguese (1911–12) from the slides."],
+  "Synthetic Cubism":[null,"No focus object is a true example; use Picasso's Bottle of Suze or Still Life with Chair Caning (1912) from the slides, and name Guernica's flat, simplified shapes as its later echo."],
+  "fragmentation":["Guernica","Bodies broken into flat, angular pieces to show chaos and pain."],
+  "collage":["Canyon","Rauschenberg attaches photographs, fabric and objects to the canvas. For Cubist collage name Picasso's Still Life with Chair Caning (1912)."],
+  "readymade":["Fountain","A mass-produced urinal chosen, signed and renamed, not made."],
+  "appropriation":["Fountain","Duchamp takes an existing object and claims it as his own statement."],
+  "action painting":["Autumn Rhythm (Number 30)","The poured and dripped web is the record of Pollock's movement over the canvas."],
+  "commodity":["Marilyn Diptych","A star's image repeated like a product, flat and garish, for a mass audience."],
+  "vernacular":["Canyon","Everyday street objects and junk become the materials of art."],
+  "combine":["Canyon","Painting and sculpture merged: a stuffed eagle, a pillow, photographs and paint on one object."],
+  "silk screen printing":["Marilyn Diptych","The same publicity photo is repeated fifty times through the silk screen."],
+  "diaspora":["A Subtlety, or the Marvelous Sugar Baby","Sugar traces the forced movement of African people to the Americas, and the lives that followed."],
+  "Black Atlantic":["Fons Americanus","Links Africa, Europe and the Americas in one monument shown in London."],
+  "Middle Passage":["Fons Americanus","The sea, the ship and drowning bodies in a counter-monument to empire."],
+  "Transatlantic slave trade":["A Subtlety, or the Marvelous Sugar Baby","Sugar was a product of enslaved labor; the sugar sphinx puts that history in a former sugar factory."],
+  "colonialism":["A Scramble for Africa","Headless men divide a map of Africa across a table, the Berlin Conference as an image."],
+  "cultural hybridity":["A Scramble for Africa","Dutch wax cloth, European in origin and now seen as African, covers the figures."],
+  "historical memory":["A Subtlety, or the Marvelous Sugar Baby","A temporary monument made in the building where the history happened, before it was demolished."],
+  "Dutch wax cloth":["A Scramble for Africa","The bright cloth on every mannequin is the sign of a mixed colonial history."]
+};
+
+objects.forEach(o=>{ o.terms = vocab.filter(v=> vocabLink[v[0]] && vocabLink[v[0]][0]===o.name).map(v=>v[0]); });
+const objByName = n => objects.find(o=>o.name===n);
+const secById = id => sections.find(s=>s.id===id);
+const tagLabel = {beauty:"changing ideas of beauty",gender:"the female body and the gaze",power:"power and status",pleasure:"leisure and pleasure",reason:"Enlightenment reason",politics:"politics and protest",emotion:"emotion",nature:"nature",memory:"memory and the past",empire:"empire and colonial attitudes",fantasy:"imagined, invented images",representation:"how people and places are represented",identity:"identity",exchange:"cultural exchange",modernity:"new ways of seeing",commodity:"commodities and mass production",authorship:"authorship and originality",freedom:"freedom",abstraction:"abstraction",everyday:"everyday life"};
+
+// ---------- recurring threads ----------
+const threads = [
+  {ttl:"The gaze at the female body", chain:"The Swing → Large Odalisque → The Bath → Babylonian Marriage Market → Demoiselles → Woman Bathing",
+   body:"Who looks and who is looked at. Fragonard flirts, Ingres and Gérôme offer a harem body to a European viewer, Long puts women on sale, Picasso makes five women stare back, and Cassatt shows a woman absorbed in her own task."},
+  {ttl:"Empire and the “Other”", chain:"Large Odalisque, Snake Charmer, The Bath → Spirit of the Dead Watching → A Scramble for Africa → Fons Americanus",
+   body:"Orientalism and Primitivism both invent a distant world that confirms Western assumptions. Osman Hamdi Bey answers from the inside, and Shonibare and Walker take apart the empire itself."},
+  {ttl:"Reason, feeling and pleasure", chain:"The Swing → Oath of the Horatii → The Raft of the Medusa",
+   body:"Rococo is pleasure, Neoclassicism is duty and order, Romanticism is raw emotion. The Enlightenment and the French Revolution run through all three."},
+  {ttl:"Art as protest and witness", chain:"Oath of the Horatii → Raft of the Medusa → Guernica → A Subtlety → Fons Americanus",
+   body:"From a real shipwreck that indicted a government, to a bombed town, to sugar and a counter-monument that carry the memory of slavery."},
+  {ttl:"Borrowing across cultures", chain:"Great Wave → Woman Bathing → Flowering Plum Orchard → Demoiselles → Spirit of the Dead Watching → Dutch wax cloth",
+   body:"Japonisme is a respectful-looking exchange that still turns Japanese prints into European resources. Primitivism borrows with a hierarchy built in. Shonibare shows that cloth and identity are mixed."},
+  {ttl:"What counts as art", chain:"Fountain → Autumn Rhythm → Canyon → Marilyn Diptych",
+   body:"Duchamp chooses instead of makes; Pollock records an action; Rauschenberg combines art and street junk; Warhol reproduces by silk screen. Each challenges skill, originality and the artist as genius."},
+  {ttl:"Commodities and mass production", chain:"Great Wave (prints) → Marilyn Diptych → Canyon → A Subtlety (sugar) → Dutch wax cloth",
+   body:"Multiples, products and trade: cheap woodblock prints, celebrity images, found objects, sugar from enslaved labor and a printed cloth that crossed the Atlantic."},
+  {ttl:"Breaking perspective", chain:"Great Wave → Woman Bathing → Demoiselles → Guernica → Autumn Rhythm",
+   body:"Flat space, cropping, several viewpoints and finally no figure at all: the road away from Renaissance perspective."}
+];
+
+// ---------- curated comparisons: [A, B, question, model answer, key words] ----------
+const comparisons = [
+  ["The Swing","Oath of the Horatii","Compare Rococo and Neoclassicism. How do form, subject and values differ?",
+   "Fragonard's Swing (1767) is Rococo: pastel pink and green, soft feathery foliage, a flirtatious secret and a fête galante for the leisured elite, with putti decorating the garden. David's Oath of the Horatii (1784–85) is Neoclassical: a stark Roman stage, hard line, symmetry and rigid men against curved women, a lesson in duty to the state. One celebrates pleasure and decoration, the other reason, order and sacrifice. The difference matters because the Enlightenment and the approaching French Revolution turned taste from aristocratic play toward civic virtue.",
+   ["Rococo","Neoclassicism","pastel colors","fête galante","symmetry","Roman subject","Enlightenment","duty vs pleasure","French Revolution"]],
+  ["Oath of the Horatii","The Raft of the Medusa","Both are huge French history paintings. How do Neoclassicism and Romanticism handle emotion, composition and politics?",
+   "David controls emotion: balanced, symmetrical, crisp outlines, an ancient story that praises duty. Géricault releases it: a diagonal, heaped bodies, dark chiaroscuro, a contemporary shipwreck that blamed the government. Both use large scale and moral weight to make a political statement, but the Horatii asks viewers to admire order and sacrifice while the Raft asks them to feel suffering and question power. That shift from reason to feeling is the story of the first class.",
+   ["Neoclassicism","Romanticism","order","emotion","diagonal","chiaroscuro","1816 shipwreck","politics","scale"]],
+  ["Large Odalisque","Snake Charmer","Both present an imagined East to European viewers. How does technique help make the fantasy look believable?",
+   "Ingres (1814) uses smooth, polished line and a stretched, idealized body with turban, fan and hookah. Gérôme (c. 1879) uses invisible brushwork and dense tilework and costume that look like documentation. In both, the surface hides the artist's hand, so the invention looks like fact and the viewer is a European observer of an exotic, passive East. This is what Nochlin's “The Imaginary Orient” and Said critique, and the reason Orientalism supported colonial attitudes.",
+   ["Orientalism","odalisque","harem","invisible brushwork","exoticism","colonial attitudes","fantasy","European viewer"]],
+  ["Snake Charmer","Door of the Grand Mosque of Bursa","Compare an Orientalist painting with a painting by an Ottoman artist who trained in the same academic tradition.",
+   "Both use academic realism: careful detail, smooth surface, architecture painted exactly. Gérôme invents a composite scene of a nude boy and armed men for a European audience, so the detail only looks ethnographic. Osman Hamdi Bey, who studied with Gérôme, paints a real, dignified building from the inside. The same technique can produce fantasy or respectful record, depending on who paints and for whom, so the difference exposes what Orientalism invents.",
+   ["academic","Orientalism","Ottoman","insider","ethnography","invented","Gérôme","Paris training"]],
+  ["The Babylonian Marriage Market","Spirit of the Dead Watching","Compare Orientalism and Primitivism. How are colonial attitudes built into each?",
+   "Long (1875) stages an ancient Babylonian auction with archaeological-looking detail, women for sale and a distant past. Gauguin (1892) paints a Tahitian girl and a spirit in flat, strong color, claiming access to a “primal” culture. Both invent an Other for European buyers, eroticize women and treat the culture as strange and timeless, not modern. They differ in style (academic detail versus expressive color) but share the colonial assumption that the West looks and the Other is looked at, which is the course's reflection question.",
+   ["Orientalism","Primitivism","exoticism","colonial attitudes","women as objects","invented","Tahiti","Western gaze"]],
+  ["The Great Wave off Kanagawa","Flowering Plum Orchard (after Hiroshige)","How did Japanese woodblock prints influence a European painter?",
+   "Hokusai's ukiyo-e print has flat color, bold outline, an asymmetrical composition and a cropped viewpoint, made in many copies for a Japanese city audience. Van Gogh copies Hiroshige's plum garden in thick oil, keeping the flat color, heavy outline, cropping and even the calligraphic border. The comparison shows Japonisme: a direct borrowing that pushed European painting away from academic perspective toward Post-Impressionist expressive color and form, though it also treats Japanese prints as a resource.",
+   ["ukiyo-e","Japonisme","flat color","bold outline","asymmetrical","woodblock","oil","Post-Impressionism","Hiroshige"]],
+  ["The Great Wave off Kanagawa","Woman Bathing","Compare how a Japanese print and a European print use composition and color.",
+   "Hokusai's wave and Cassatt's bather both use flat areas of color, strong outline and a cropped, off-center composition. Hokusai shows nature overwhelming small boats; Cassatt shows a private domestic moment with patterned surfaces and a tilted floor. Cassatt saw Japanese prints in Paris and borrowed their devices for Impressionism's modern-life subjects, so the pair shows how Japonisme moved from Edo to Paris and became a woman artist's tool.",
+   ["Japonisme","ukiyo-e","flat color","asymmetrical composition","cropping","Impressionism","modern life","color print"]],
+  ["Spirit of the Dead Watching","Les Demoiselles d'Avignon","Both artists look to non-European art. Compare how Primitivism works in each.",
+   "Gauguin goes to colonial Tahiti and invents a spirit world in flat, saturated color. Picasso, in Paris, borrows from Iberian sculpture and African masks for the faces of two figures and a faceted, confrontational space. Both treat non-Western art and people as a source of energy for Western modernism, without crediting their contexts. They differ in approach (travel and subject matter versus form and style), but both show Primitivism carrying colonial attitudes.",
+   ["Primitivism","African masks","Tahiti","colonial attitudes","borrowing","expressive color","Cubism","Western modernism"]],
+  ["Les Demoiselles d'Avignon","Large Odalisque","Compare how two painters handle the female nude and the viewer's gaze.",
+   "Ingres (1814) paints a smooth, idealized reclining nude who looks back over her shoulder in a harem fantasy. Picasso (1907) paints five angular, faceted nudes who stare straight at us, with two faces like African masks and no single perspective. Ingres offers the body to the viewer; Picasso confronts him. The comparison shows how modern art breaks with idealization and perspective, and it ties together Orientalism and Primitivism.",
+   ["female nude","gaze","idealized","faceted","harem","Orientalism","Primitivism","perspective","Cubism"]],
+  ["Fountain","Canyon","Compare Duchamp's readymade and Rauschenberg's combine.",
+   "Duchamp chooses one mass-produced urinal, signs it R. Mutt and renames it; it attacks originality, craft and the idea of the artist as genius. Rauschenberg builds on that in Neo-Dada: a combine that attaches photographs, fabric, a pillow and a stuffed eagle to a painted canvas. One is a single found object with no mark of the hand, the other blends painting and sculpture with the artist's gesture. Both blur art and everyday life and ask whether something not made as art can be art.",
+   ["readymade","combine","Neo-Dada","found objects","originality","everyday life","Duchamp","assemblage"]],
+  ["Guernica","The Raft of the Medusa","Both are enormous paintings about public suffering. Compare how they use style and politics.",
+   "Géricault's Romantic Raft (1818–19) uses dark chiaroscuro and a diagonal toward hope, based on a shipwreck that exposed government failure. Picasso's Guernica (1937) uses Cubist fragmentation and a gray palette to show civilians bombed in the Spanish Civil War. Both turn a real event into a monumental protest, but one rescues emotion for an old history-painting format and the other breaks the form apart to show chaos. Together they show how political art changes its style over a century.",
+   ["Romanticism","Cubism","political protest","fragmentation","chiaroscuro","scale","real event","suffering"]],
+  ["Autumn Rhythm (Number 30)","Marilyn Diptych","Compare Abstract Expressionism and Pop Art: the artist's hand, subject and the idea of freedom or consumption.",
+   "Pollock's dripped web leaves representation behind: action painting records the artist's gestures, and the work was promoted as an emblem of liberal democracy's freedom. Warhol uses silk screen to repeat a publicity photo of Monroe, flat and garish, with fame and the commodity as the subject. One celebrates individual gesture and spontaneity; the other uses mass production and consumer culture. Both are American and postwar, but they disagree about what art is for.",
+   ["Abstract Expressionism","Pop Art","action painting","silk screen","commodity","gesture","consumer culture","fame"]],
+  ["Canyon","Marilyn Diptych","Compare how Neo-Dada and Pop Art bring everyday life into art.",
+   "Rauschenberg's combine uses actual objects and scavenged material (a stuffed eagle, a pillow, photographs), blending painting and sculpture. Warhol uses a mass-media image, repeated by silk screen so the artist's hand nearly disappears. Both turn to the vernacular and consumer world instead of private emotion, but Rauschenberg keeps a messy gesture and objects, and Warhol goes flat, serial and glossy. Both follow Duchamp.",
+   ["Neo-Dada","Pop Art","combine","silk screen","vernacular","everyday objects","popular culture","Duchamp"]],
+  ["A Scramble for Africa","Snake Charmer","Compare how an artist from the colonized world and a European academic painter picture colonial power.",
+   "Gérôme paints an inviting, invented East in smooth detail that supports colonial ideas. Shonibare's headless mannequins in Dutch wax cloth sit at a table with a map of Africa, which recalls the Berlin Conference and shows the carving up of a continent by faceless men. One conceals power behind documentary beauty, the other exposes it through satire and a hybrid cloth. The pair shows art as complicity versus critique of empire.",
+   ["colonialism","Orientalism","Dutch wax cloth","map of Africa","Berlin Conference","satire","headless","critique"]],
+  ["A Subtlety, or the Marvelous Sugar Baby","Fons Americanus","Compare two monumental works by Kara Walker. How do they carry memory of slavery?",
+   "A Subtlety (2014) is a gigantic sugar sphinx made in the Domino Sugar Factory before demolition, where the material itself, refined sugar and molasses, recalls enslaved labor. Fons Americanus (Tate Modern, 2020) is a fountain-monument that answers the Victoria Monument outside Buckingham Palace and puts the Atlantic, ship and drowned bodies in imperial London. Both use scale, a monument form and the place where they were shown to make historical memory visible, and Sharpe's wake describes both: the past still disturbs the present.",
+   ["historical memory","sugar","Middle Passage","Black Atlantic","monument","site-specific","the wake","slavery"]],
+  ["Fons Americanus","The Raft of the Medusa","Both put the sea and the Black figure at the center of a Western institution. How do they use the Atlantic?",
+   "Géricault's Raft shows a European disaster in which a Black survivor at the top waves for rescue, now in the Louvre, in a Romantic style. Walker's Fons Americanus fills a Tate Modern hall with a counter-monument whose sea and ship tell the Middle Passage. One treats the sea as sublime danger for Europeans, the other as the passage and graveyard that built the Atlantic world. The pair shows how Black Atlantic art takes up European monumental forms and changes who is remembered.",
+   ["Romanticism","Black Atlantic","Middle Passage","monument","the sea","memory","museum","Black figures"]],
+  ["Woman Bathing","Spirit of the Dead Watching","Compare how a woman Impressionist and a man Post-Impressionist picture women.",
+   "Cassatt's print shows a woman absorbed in her bath in a patterned domestic space, with Japanese-print flatness and a private, everyday view from a woman's world. Gauguin shows a Tahitian girl face-down, frightened, with a spirit behind her, in flat symbolic color and an invented “primitive” setting for a European market. One is intimate modern life, the other a colonial fantasy; one looks from inside, the other looks at an Other, and the Gauguin Dilemma asks how to show his work.",
+   ["Impressionism","Post-Impressionism","Japonisme","Primitivism","gaze","woman artist","flat color","colonial"]],
+  ["The Swing","A Scramble for Africa","How does a contemporary artist use Rococo and colonial history? (Shonibare also remade The Swing in 2001.)",
+   "Fragonard's Swing (1767) is pastel leisure for the French elite. Shonibare's Scramble (2003) uses Victorian dress in Dutch wax cloth on headless mannequins at a table with a map of Africa. His Swing (after Fragonard) makes the connection clear: the wealth behind aristocratic pleasure came from empire. The comparison shows how a contemporary Black Atlantic artist rereads European art history and exposes what it hides.",
+   ["Rococo","Dutch wax cloth","colonialism","headless mannequins","aristocratic leisure","empire","cultural hybridity","The Swing after Fragonard"]]
+];
+
+// ---------- unknown images: works from the slides that are not focus objects ----------
+const unknownWorks = [
+  {name:"The Slave Ship, Turner", date:"1840", wiki:"The Slave Ship", culture:"Britain", answer:"Romanticism, with a Black Atlantic subject",
+   keys:["Romanticism","stormy sea","sublime","slave trade","dramatic light","emotion","oil on canvas","drowning figures"],
+   note:"Same raw drama as the Raft of the Medusa, with a subject that links forward to Walker's Fons Americanus."},
+  {name:"The Portuguese, Braque", date:"1911–12", wiki:null, culture:"France", answer:"Analytical Cubism",
+   keys:["Analytical Cubism","fragmentation","muted browns and grays","multiple viewpoints","geometric forms","no single perspective","oil on canvas"],
+   note:"The early Cubism that Demoiselles points toward."},
+  {name:"Still Life with Chair Caning, Picasso", date:"1912", wiki:"Still Life with Chair Caning", culture:"France", answer:"Synthetic Cubism, collage",
+   keys:["Synthetic Cubism","collage","oilcloth","rope frame","everyday materials","flat shapes","oil on canvas"],
+   note:"Collage and found materials, the step toward Dada and Neo-Dada."},
+  {name:"L.H.O.O.Q., Duchamp", date:"1917", wiki:"L.H.O.O.Q.", culture:"France / United States", answer:"Dada, appropriation",
+   keys:["Dada","appropriation","readymade","humor","mustache and goatee","attacks the masterpiece","Duchamp","anti-art"],
+   note:"Same attitude as Fountain: attack the myth of the genius and the masterpiece."},
+  {name:"Flag, Jasper Johns", date:"1954–55", wiki:"Flag (Johns)", culture:"United States", answer:"Neo-Dada",
+   keys:["Neo-Dada","everyday sign","encaustic","collage with newspaper","object or sign","flag","painting as object"],
+   note:"Everyday sign as art, in the same family as Canyon."},
+  {name:"Just What Is It That Makes Today's Homes So Different, So Appealing?, Hamilton", date:"1956", wiki:"Just what is it that makes today's homes so different, so appealing?", culture:"Britain", answer:"Early Pop Art collage",
+   keys:["Pop Art","collage","consumer culture","mass media","commodities","popular culture","glamour","advertising"],
+   note:"Hamilton's list of what Pop is applies directly: popular, expendable, mass produced, witty, glamorous."},
+  {name:"Campbell's Soup Cans, Warhol", date:"1962", wiki:"Campbell's Soup Cans", culture:"United States", answer:"Pop Art",
+   keys:["Pop Art","commodity","repetition","consumer products","flat","seriality","everyday objects","mass produced"],
+   note:"Same method as the Marilyn Diptych: serial, flat, commodity."},
+  {name:"Three Beauties of the Present Day, Utamaro", date:"1793", wiki:null, culture:"Japan", answer:"Ukiyo-e bijin-ga",
+   keys:["ukiyo-e","woodblock print","bijin-ga","pictures of beauties","flat color","bold outline","decorative pattern","Edo period"],
+   note:"The kind of print European artists collected, like the Great Wave."},
+  {name:"Sudden Evening Shower at Ohashi Bridge, Hiroshige", date:"1857", wiki:null, culture:"Japan", answer:"Ukiyo-e landscape print",
+   keys:["ukiyo-e","woodblock print","cropped composition","bold diagonal rain","flat color","unusual viewpoint","Japonisme","Edo period"],
+   note:"Hokusai's contemporary and van Gogh's other Hiroshige source."},
+  {name:"At the Loge, Cassatt", date:"1878", wiki:"At the Loge", culture:"United States and France", answer:"Impressionism",
+   keys:["Impressionism","modern life","gaze","woman artist","theater box","oil on canvas","loose brushwork","looking"],
+   note:"Same woman-artist view as Woman Bathing, with a theater scene about who looks at whom."},
+  {name:"Odalisque with Red Culottes, Matisse", date:"1921", wiki:null, culture:"France", answer:"Modern odalisque, Matisse (after Fauvism)",
+   keys:["odalisque","Orientalism","harem","patterned fabrics","bold color","reclining woman","Matisse","oil on canvas"],
+   note:"A modern return to the odalisque of Ingres."},
+  {name:"The Swing (after Fragonard), Shonibare", date:"2001", wiki:null, culture:"Britain / Nigeria", answer:"Contemporary Black Atlantic art",
+   keys:["Dutch wax cloth","headless mannequin","Rococo reference","colonialism","cultural hybridity","Shonibare","mixed media","empire"],
+   note:"Remakes Fragonard with Dutch wax cloth, the same cloth as A Scramble for Africa."},
+  {name:"Monogram, Rauschenberg", date:"1955", wiki:"Monogram (Rauschenberg)", culture:"United States", answer:"Neo-Dada combine",
+   keys:["Neo-Dada","combine","found objects","taxidermied goat","tire","painting and sculpture","assemblage","irreverent humor"],
+   note:"The stuffed goat in a tire from the slides; same approach as Canyon."}
+];
+
+const formulas = [
+  {t:"Part 1 · Identification (4 images, 9 min each, 14 pts each)", p:"Open with the basics, four of five asked: title, style or period, place or culture, approximate date, artist. That is 4 points. The other 10 points are significance. Bring formal qualities, subject and iconography, function, and context together, then say why the work matters to a unit theme (beauty, identity, empire, modernity, freedom)."},
+  {t:"Part 2 · Unknown image (10 min, 10 pts)", p:"You do not have to name it. Go: medium and materials, what is shown and how, a cultural or historical clue, the visual evidence, the closest work we studied and how it relates, then your best period or tradition and why. Say “likely X because...” and support it."},
+  {t:"Part 3 · Vocabulary (5 of 12 terms, 2 pts each)", p:"Definition (1 point). Then pick a focus object, say exactly where the term shows up in it, and explain how it helps you read the work (1 point). Choose the five where you can name the object fastest."},
+  {t:"Part 4 · Comparison (19 min, 24 pts)", p:"Name both works accurately, answer the question directly, give meaningful similarities and differences with specific visual evidence from both, connect to context, and end by saying why it matters. A few focused paragraphs beat a long list."}
+];
+const clues = [
+  ["Pastel colors, silk, flirting in a garden, putti","Rococo"],
+  ["Stark Roman stage, hard line, symmetry, moral duty","Neoclassicism"],
+  ["Storms, shipwreck, diagonals, raw emotion, dark and light","Romanticism"],
+  ["Smooth invisible brushwork, tiles, bath, harem, a European viewer's East","Orientalism"],
+  ["Flat color, bold outline, cropping, asymmetry, woodblock","Ukiyo-e / Japonisme"],
+  ["Modern life, loose touch, light (or Japanese flatness in a print)","Impressionism"],
+  ["Bold outlines, expressive non-natural color, an invented “primitive” place","Post-Impressionism / Primitivism"],
+  ["Broken planes, several viewpoints, pasted paper","Cubism (Analytical or Synthetic)"],
+  ["A chosen ordinary object, anti-art humor","Dada / readymade"],
+  ["Huge canvas of drips, no figure","Abstract Expressionism / action painting"],
+  ["Found objects stuck onto a painted surface","Neo-Dada / combine"],
+  ["Repeated mass-media face, bright and flat, silk screen","Pop Art"],
+  ["Dutch wax cloth, headless mannequins, sugar, sea and slave ship","Black Atlantic / contemporary"]
+];
+
+// ---------- helpers ----------
+const termAlias = {};
+vocab.forEach(([t])=> t.split(/\s*\/\s*/).forEach(v=>{ termAlias[v.toLowerCase()] = t; }));
+termAlias["putto"] = "putti";
+const aliasKeys = Object.keys(termAlias).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const termRx = new RegExp('(?<![\\w-])(' + aliasKeys.join('|') + ')(?![\\w-])','gi');
+function hl(text){ return String(text).replace(termRx, m=>`<span class="vt" data-term="${termAlias[m.toLowerCase()]}">${m}</span>`); }
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+function pickN(arr,n){ return shuffle([...arr]).slice(0,n); }
+const esc = s => String(s).replace(/"/g,'&quot;');
+
+// ransom-note title
+(function(){
+  const mast = document.getElementById('mast'); const cls = ['a','b','c','d','e']; let n = 0;
+  mast.innerHTML = 'The Modern World'.split(' ').map(w=>`<span class="w">${w.split('').map(ch=>{
+    const c = cls[(n*3+1)%cls.length]; const r = ((n*7)%9-4)*.9; n++;
+    return `<span class="l ${c}" style="transform:rotate(${r}deg)">${ch}</span>`; }).join('')}</span>`).join('');
+})();
+
+// ---------- the six classes ----------
+const issueGrid = document.getElementById('issueGrid');
+const overlay = document.getElementById('overlay');
+const popcard = document.getElementById('popcard');
+issueGrid.innerHTML = sections.map((s,i)=>`
+  <div class="issue" data-i="${i}">
+    <div class="band"><span>CLASS ${i+1}</span><span>${objects.filter(o=>o.sec===s.id).length} objects</span></div>
+    <div class="body"><div class="yr">${s.era}</div><div class="nm">${s.title}</div><div class="ct">${vocab.filter(v=>v[1]===s.id).length} vocabulary terms</div></div>
+  </div>`).join('');
+
+function linkList(items){
+  return '<ul>' + items.map(([t,u])=> u
+    ? `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`
+    : `<li>${t} <span class="nolink">(no link given, find it on Blackboard)</span></li>`).join('') + '</ul>';
+}
+function sectionLinks(s){
+  const rows = vocab.filter(v=>v[1]===s.id).map(v=>{
+    const L = vocabLink[v[0]];
+    return `<div class="vrow"><span class="chip" data-term="${esc(v[0])}">${v[0]}</span>${L&&L[0]?`<span class="arrow">→</span><span class="chip objchip" data-gobj="${esc(L[0])}">${L[0]}</span>`:''}</div>`;
+  }).join('');
+  return `<h4>Vocabulary → focus object</h4><div class="vlist">${rows}</div>`
+    + (s.read.length ? `<h4>To read</h4>${linkList(s.read)}` : '')
+    + (s.watch.length ? `<h4>To watch</h4>${linkList(s.watch)}` : '')
+    + (s.more.length ? `<h4>Interesting links and images</h4>${linkList(s.more)}` : '');
+}
+function openSection(i){
+  i = (i + sections.length) % sections.length;
+  const s = sections[i];
+  const objs = objects.filter(o=>o.sec===s.id);
+  popcard.innerHTML = `<div class="inner">
+    <button class="close" id="closeBtn">×</button>
+    <div class="pop-nav">
+      <button class="nav-arrow" id="prevSec">← ${sections[(i-1+sections.length)%sections.length].title}</button>
+      <button class="nav-arrow" id="nextSec">${sections[(i+1)%sections.length].title} →</button>
+    </div>
+    <div class="era">Class ${i+1} · ${s.era}</div><h2>${s.title}</h2>
+    <p class="question">${s.question}</p>
+    <div class="notebox"><b>Context —</b> ${hl(s.note)}</div>
+    ${sectionLinks(s)}
+    ${objs.length?`<h4>On the record wall</h4><div class="chip-row">${objs.map(o=>`<span class="chip objchip" data-gobj="${esc(o.name)}">${o.name}</span>`).join('')}</div>`:''}
+    ${s.also.length?`<h4>Also on the slides (not focus objects)</h4><ul class="also">${s.also.map(a=>`<li>${a}</li>`).join('')}</ul>`:''}
+  </div>`;
+  overlay.classList.add('open'); popcard.scrollTop = 0;
+  popcard.querySelector('#closeBtn').addEventListener('click', ()=> overlay.classList.remove('open'));
+  popcard.querySelector('#prevSec').addEventListener('click', ()=> openSection(i-1));
+  popcard.querySelector('#nextSec').addEventListener('click', ()=> openSection(i+1));
+}
+issueGrid.querySelectorAll('.issue').forEach(c=> c.addEventListener('click', ()=> openSection(+c.dataset.i)));
+overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.classList.remove('open'); });
+document.addEventListener('keydown', e=>{ if(overlay.classList.contains('open') && e.key==='Escape') overlay.classList.remove('open'); });
+
+// ---------- photos ----------
+async function findPhoto(o){
+  if(o.wiki){
+    try{
+      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(o.wiki)}`);
+      if(res.ok){
+        const data = await res.json();
+        if(data.thumbnail && data.thumbnail.source) return { src:data.thumbnail.source, page:(data.content_urls&&data.content_urls.desktop)?data.content_urls.desktop.page:null };
+      }
+    }catch(e){}
+  }
+  try{
+    const q = encodeURIComponent((o.name||'') + ' ' + (o.artist||'') + ' ' + (o.culture||''));
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrlimit=1&gsrnamespace=6&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
+    const res = await fetch(url);
+    if(!res.ok) return null;
+    const data = await res.json();
+    const pages = data.query && data.query.pages;
+    if(!pages) return null;
+    const first = Object.values(pages)[0];
+    const info = first && first.imageinfo && first.imageinfo[0];
+    if(info) return { src: info.thumburl || info.url, page: `https://commons.wikimedia.org/wiki/${encodeURIComponent(first.title)}` };
+  }catch(e){}
+  return null;
+}
+function putPhoto(el, photo){ if(photo && el) el.innerHTML = `<img src="${photo.src}" alt="">`; }
+
+// ---------- record wall ----------
+const idwall = document.getElementById('idwall');
+idwall.innerHTML = objects.map(o=>`
+  <div class="idcard" data-name="${esc(o.name)}"><div class="idcard-inner">
+    <div class="idface front">
+      <div class="frame"><span class="ph">${o.name}</span></div>
+      <div class="plaque"><div class="fig">${o.fig!=="—"?`Fig. ${o.fig} · `:""}${secById(o.sec).era}</div><div class="name">${o.name}</div><div class="tap">tap to flip</div></div>
+    </div>
+    <div class="idface back">
+      <dl>
+        <dt>Style or period</dt><dd>${o.style}</dd>
+        <dt>Date · artist</dt><dd>${o.date} · ${o.artist}</dd>
+        <dt>Place or culture</dt><dd>${o.culture}</dd>
+        <dt>Medium</dt><dd>${o.medium}</dd>
+        <dt>What you see</dt><dd>${hl(o.visual)}</dd>
+        <dt>History and context</dt><dd class="hist">${hl(o.hist)}</dd>
+        <dt>Significance</dt><dd>${hl(o.sig)}</dd>
+      </dl>
+      ${o.terms.length?`<div class="term-chips">${o.terms.map(t=>`<span data-term="${esc(t)}">${t}</span>`).join('')}</div>`:''}
+      ${o.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener" class="wikiLink">${l[0]} →</a>`).join('')}
+      <a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(o.name+' '+o.artist)}" target="_blank" rel="noopener" class="wikiLink">full article →</a>
+    </div>
+  </div></div>`).join('');
+idwall.querySelectorAll('.idcard').forEach(c=> c.addEventListener('click', e=>{
+  if(e.target.closest('[data-term], a')) return;
+  c.classList.toggle('flip');
+}));
+objects.forEach(async o=>{
+  const photo = await findPhoto(o);
+  if(!photo) return;
+  const card = idwall.querySelector(`.idcard[data-name="${CSS.escape(o.name)}"]`);
+  if(card) putPhoto(card.querySelector('.frame'), photo);
+});
+
+// jumping around
+function goToObj(name){
+  overlay.classList.remove('open');
+  const target = idwall.querySelector(`.idcard[data-name="${CSS.escape(name)}"]`);
+  if(target){ target.scrollIntoView({behavior:'smooth', block:'center'}); target.classList.add('flash'); setTimeout(()=>target.classList.remove('flash'),1500); }
+}
+function goToTerm(term){
+  overlay.classList.remove('open');
+  deckSel.value = 'all'; buildDeck();
+  const i = deck.findIndex(v=>v[0]===term);
+  if(i>=0){ idx = i; renderNote(); }
+  document.getElementById('vocabdeck').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-gobj]'); if(g){ goToObj(g.dataset.gobj); return; }
+  const t = e.target.closest('[data-term]'); if(t && !t.closest('#sticky')){ goToTerm(t.dataset.term); }
+});
+
+// ---------- flashcards ----------
+const deckSel = document.getElementById('deckSel');
+deckSel.innerHTML = `<option value="all">All ${vocab.length} terms</option>` + sections.map(s=>`<option value="${s.id}">${s.title} (${vocab.filter(v=>v[1]===s.id).length})</option>`).join('');
+let deck = [...vocab], idx = 0;
+const sticky=document.getElementById('sticky'), nUnit=document.getElementById('nUnit'), nWord=document.getElementById('nWord'), nDef=document.getElementById('nDef'), nEx=document.getElementById('nEx'), nProg=document.getElementById('nProg'), nObj=document.getElementById('nObj');
+function buildDeck(){ deck = deckSel.value==='all' ? [...vocab] : vocab.filter(v=>v[1]===deckSel.value); idx = 0; renderNote(); }
+function renderNote(){
+  sticky.classList.remove('flip');
+  const [w,sec,d] = deck[idx]; const L = vocabLink[w];
+  nUnit.textContent = secById(sec).title; nWord.textContent = w; nDef.textContent = d; nEx.textContent = L ? ' ' + L[1] : '';
+  nObj.textContent = L && L[0] ? 'Focus object: ' + L[0] + ' →' : '';
+  nObj.style.display = L && L[0] ? '' : 'none'; nObj.dataset.gobj = L && L[0] ? L[0] : '';
+  nProg.textContent = `${idx+1} / ${deck.length}`;
+}
+sticky.addEventListener('click', e=>{ if(e.target.closest('#nObj')) return; sticky.classList.toggle('flip'); });
+document.getElementById('nPrev').addEventListener('click', ()=>{ idx=(idx-1+deck.length)%deck.length; renderNote(); });
+document.getElementById('nNext').addEventListener('click', ()=>{ idx=(idx+1)%deck.length; renderNote(); });
+document.getElementById('nShuffle').addEventListener('click', ()=>{ shuffle(deck); idx=0; renderNote(); });
+deckSel.addEventListener('change', buildDeck);
+renderNote();
+
+// ---------- connections ----------
+document.getElementById('threadgrid').innerHTML = threads.map(t=>`<div class="thread"><div class="ttl">${t.ttl}</div><div class="chain">${t.chain}</div><div>${t.body}</div></div>`).join('');
+const findObj = n => objects.find(o=>o.name===n) || objects.find(o=>o.name.startsWith(n)) || null;
+
+function curatedFor(a,b){
+  return comparisons.find(c=> (c[0]===a.name && c[1]===b.name) || (c[0]===b.name && c[1]===a.name));
+}
+function firstBit(s){ return String(s).split(/[;,]/)[0].trim(); }
+function buildCompare(a,b){
+  const c = curatedFor(a,b);
+  if(c) return {prompt:c[2], answer:c[3], keys:c[4], label:'Model answer'};
+  const shared = a.tags.filter(t=>b.tags.includes(t));
+  const prompt = shared.length
+    ? `Both works touch on ${tagLabel[shared[0]]}. Compare how ${a.name} and ${b.name} handle it, using visual evidence from each.`
+    : `Compare ${a.name} and ${b.name}: how do their style, subject and context differ, and what does each reveal about its time?`;
+  const p1 = `${a.name} (${a.artist}, ${a.date}; ${a.style}; ${a.culture}). ${a.visual} ${a.why}`;
+  const p2 = `${b.name} (${b.artist}, ${b.date}; ${b.style}; ${b.culture}). ${b.visual} ${b.why}`;
+  const p3 = shared.length
+    ? `What connects them: ${shared.map(t=>tagLabel[t]).join(', ')}. The difference is in how each makes it visible: ${firstBit(a.style)} in one, ${firstBit(b.style)} in the other, and the contexts (${a.date} versus ${b.date}) change what the work is doing. End by saying why that difference matters.`
+    : `They share little on the surface, so build the comparison on context: ${firstBit(a.style)} versus ${firstBit(b.style)}, ${firstBit(a.culture)} versus ${firstBit(b.culture)}, ${a.date} versus ${b.date}. Look for one real link (medium, subject, function, who is looking) and say why the contrast matters.`;
+  const keys = [...new Set([a.name,b.name,firstBit(a.style),firstBit(b.style),a.artist,b.artist,...a.terms.slice(0,2),...b.terms.slice(0,2),...shared.map(t=>tagLabel[t])])];
+  return {prompt, answer:`${p1}\n\n${p2}\n\n${p3}`, keys, label:'A study answer built from the objects'};
+}
+
+let compIdx = 0;
+const compPair = document.getElementById('compPair'), compPrompt = document.getElementById('compPrompt'), compAnsOut = document.getElementById('compAnsOut'), compProg = document.getElementById('compProg');
+function shotBox(o){ return `<div class="side"><div class="shot" data-n="${esc(o.name)}"><span class="ph">${o.name}</span></div><div class="name">${o.name}</div></div>`; }
+async function fillShots(root, objs){
+  for(const o of objs){ const p = await findPhoto(o); const el = root.querySelector(`.shot[data-n="${CSS.escape(o.name)}"]`); putPhoto(el, p); }
+}
+function renderComp(i){
+  compIdx = (i + comparisons.length) % comparisons.length;
+  const c = comparisons[compIdx]; const a = findObj(c[0]), b = findObj(c[1]);
+  compPair.innerHTML = shotBox(a) + '<span class="vs">VS</span>' + shotBox(b);
+  compPrompt.textContent = c[2];
+  compAnsOut.classList.remove('show'); compAnsOut.innerHTML = '';
+  compProg.textContent = `${compIdx+1} / ${comparisons.length}`;
+  fillShots(compPair,[a,b]);
+}
+document.getElementById('compAnsBtn').addEventListener('click', ()=>{
+  const c = comparisons[compIdx];
+  compAnsOut.innerHTML = c[3] + keyChips(c[4], '');
+  compAnsOut.classList.add('show');
+});
+document.getElementById('compPrev').addEventListener('click', ()=> renderComp(compIdx-1));
+document.getElementById('compNextArrow').addEventListener('click', ()=> renderComp(compIdx+1));
+document.getElementById('compRandom').addEventListener('click', ()=> renderComp(Math.floor(Math.random()*comparisons.length)));
+renderComp(0);
+
+const pickA = document.getElementById('pickA'), pickB = document.getElementById('pickB'), pickOut = document.getElementById('pickOut');
+const optHtml = objects.map(o=>`<option value="${esc(o.name)}">${o.name}</option>`).join('');
+pickA.innerHTML = optHtml; pickB.innerHTML = optHtml; pickB.selectedIndex = 1;
+function showPick(){
+  const a = findObj(pickA.value), b = findObj(pickB.value);
+  if(a===b){ pickOut.innerHTML = '<p class="prompt">Pick two different works.</p>'; return; }
+  const r = buildCompare(a,b);
+  pickOut.innerHTML = `<div class="pair" style="margin-top:16px">${shotBox(a)}<span class="vs">VS</span>${shotBox(b)}</div>
+    <p class="prompt">${r.prompt}</p>
+    <div class="spark-out show"><b>${r.label}.</b><br>${r.answer.replace(/\n\n/g,'<br><br>')}${keyChips(r.keys,'')}</div>`;
+  fillShots(pickOut,[a,b]);
+}
+document.getElementById('pickGo').addEventListener('click', showPick);
+document.getElementById('pickRandom').addEventListener('click', ()=>{
+  const [a,b] = pickN(objects,2); pickA.value = a.name; pickB.value = b.name; showPick();
+});
+
+// ---------- mock exam ----------
+function covers(typed, key){
+  const words = String(key).toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w=>w.length>3);
+  if(!words.length) return typed.toLowerCase().includes(String(key).toLowerCase());
+  const t = typed.toLowerCase();
+  return words.filter(w=>t.includes(w)).length >= Math.ceil(words.length/2);
+}
+function keyChips(keys, typed){
+  return `<div class="keyrow">${keys.map(k=>`<span class="${typed ? (covers(typed,k)?'hit':'miss') : ''}">${k}</span>`).join('')}</div>`;
+}
+
+let mock = null;
+function newMock(){
+  const ids = pickN(objects,4);
+  const unk = pickN(unknownWorks,1)[0];
+  const terms = pickN(vocab,12);
+  let a, b;
+  if(Math.random() < .6){ const c = pickN(comparisons,1)[0]; a = findObj(c[0]); b = findObj(c[1]); if(Math.random()<.5) [a,b]=[b,a]; }
+  else { do { [a,b] = pickN(objects,2); } while(a.sec===b.sec); }
+  mock = {ids, unk, terms, a, b, cmp:buildCompare(a,b), done:false};
+  renderMock();
+}
+function renderMock(){
+  document.getElementById('mockBody').innerHTML = `
+    <div class="mock-part"><h3>Part 1: Identification (4 images, 9 min each, 56 pts)</h3>
+      <p class="mock-help">Give four of: title, style or period, place or culture, approximate date, artist (4 points). Then write about significance (10 points): what you see, subject, function, context, and why it matters.</p>
+      ${mock.ids.map((o,i)=>`<div class="mock-q"><div class="mshot" id="mid${i}"><span class="ph">image ${i+1}</span></div>
+        <div class="mock-ans"><textarea id="mans${i}" placeholder="Image ${i+1}: identify it, then write about its significance..."></textarea><div class="mock-key" id="mkey${i}"></div></div></div>`).join('')}
+    </div>
+    <div class="mock-part"><h3>Part 2: Unknown image (10 min, 10 pts)</h3>
+      <p class="mock-help">You will not know this work. Propose a likely period or tradition and support it: medium, what is shown and how, cultural or historical context, visual evidence, and the closest work you studied.</p>
+      <div class="mock-q"><div class="mshot" id="munk"><span class="ph">unknown image</span></div>
+        <div class="mock-ans"><textarea id="munkAns" placeholder="Medium, what is shown and how, cultural clue, evidence, closest thing we studied, period and why..."></textarea><div class="mock-key" id="munkKey"></div></div></div>
+    </div>
+    <div class="mock-part"><h3>Part 3: Vocabulary (choose 5 of 12, 10 pts)</h3>
+      <p class="mock-help">For five terms: a definition, then a focus object and how the term applies to it. Leave the other seven blank.</p>
+      ${mock.terms.map((t,i)=>`<div class="mock-term"><label for="mt${i}">${t[0]}</label><textarea id="mt${i}" rows="2" placeholder="Definition + focus object + how it applies..."></textarea><div class="mock-key" id="mtkey${i}"></div></div>`).join('')}
+    </div>
+    <div class="mock-part"><h3>Part 4: Comparison (19 min, 24 pts)</h3>
+      <div class="mock-q two"><div class="mshot" id="mca"><span class="ph">work A</span></div><div class="mshot" id="mcb"><span class="ph">work B</span></div></div>
+      <p class="prompt">${mock.cmp.prompt}</p>
+      <textarea id="mcAns" placeholder="Identify both works, answer the question, use visual evidence from both, add context, then say why the similarity or difference matters..."></textarea>
+      <div class="mock-key" id="mcKey"></div>
+    </div>`;
+  mock.ids.forEach(async (o,i)=>{ putPhoto(document.getElementById('mid'+i), await findPhoto(o)); });
+  findPhoto({name:mock.unk.name, wiki:mock.unk.wiki, culture:mock.unk.culture}).then(p=>putPhoto(document.getElementById('munk'),p));
+  findPhoto(mock.a).then(p=>putPhoto(document.getElementById('mca'),p));
+  findPhoto(mock.b).then(p=>putPhoto(document.getElementById('mcb'),p));
+  document.querySelectorAll('.mockDoneBtn').forEach(b=> b.disabled = false);
+}
+function finishMock(){
+  if(!mock || mock.done) return;
+  mock.done = true;
+  mock.ids.forEach((o,i)=>{
+    const typed = document.getElementById('mans'+i).value;
+    const keys = [o.name, o.style, o.culture, o.date, o.artist, ...o.terms].filter(Boolean);
+    document.getElementById('mid'+i).insertAdjacentHTML('beforeend', `<div class="mcap">${o.name}</div>`);
+    document.getElementById('mkey'+i).innerHTML = `<b>${o.name}</b>: ${o.date}, ${o.artist}. ${o.style}, ${o.culture}.<br>${hl(o.sig)}${keyChips(keys, typed)}`;
+  });
+  const u = mock.unk;
+  document.getElementById('munkKey').innerHTML = `<b>${u.name}</b> (${u.date}, ${u.culture}). Likely answer: ${u.answer}.<br>${u.note}${keyChips(u.keys, document.getElementById('munkAns').value)}`;
+  mock.terms.forEach((t,i)=>{
+    const L = vocabLink[t[0]];
+    document.getElementById('mtkey'+i).innerHTML = `<b>Definition:</b> ${t[2]}<br><b>Focus object:</b> ${L&&L[0]?L[0]:'none that fits perfectly'}${L?' — ' + L[1]:''}`;
+  });
+  document.getElementById('mcKey').innerHTML = `<b>${mock.a.name}</b> and <b>${mock.b.name}</b>. ${mock.cmp.label}:<br>${mock.cmp.answer.replace(/\n\n/g,'<br><br>')}${keyChips(mock.cmp.keys, document.getElementById('mcAns').value)}`;
+  document.querySelectorAll('#mockBody .mock-key').forEach(k=>k.classList.add('show'));
+  document.querySelectorAll('.mockDoneBtn').forEach(b=> b.disabled = true);
+  document.getElementById('mkey0').scrollIntoView({behavior:'smooth', block:'center'});
+}
+document.querySelectorAll('.mockNewBtn').forEach(b=> b.addEventListener('click', ()=>{
+  newMock();
+  document.getElementById('mockexam').scrollIntoView({behavior:'smooth', block:'start'});
+}));
+document.querySelectorAll('.mockDoneBtn').forEach(b=> b.addEventListener('click', finishMock));
+newMock();
+
+// ---------- formulas ----------
+document.getElementById('formulaBoxes').innerHTML = formulas.map(f=>`<div class="formula-box"><div class="ttl">${f.t}</div><p>${f.p}</p></div>`).join('');
+document.getElementById('clueTable').innerHTML = clues.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('');
+</script>
+</body>
+</html>
