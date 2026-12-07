@@ -265,7 +265,7 @@ footer{ text-align:center; font-family:"Special Elite",monospace; color:var(--mu
 <section class="room" id="timeline">
   <span class="tag">Put them in order</span>
   <h2>Timeline of the focus objects</h2>
-  <p class="sub">All 22 in date order. Tap one to jump to its card. The test says the images will not come in chronological order, so know where each one sits.</p>
+  <p class="sub">All 23 in date order. Tap one to jump to its card. The test says the images will not come in chronological order, so know where each one sits.</p>
   <div class="tline" id="tline"></div>
 </section>
 
@@ -319,7 +319,7 @@ footer{ text-align:center; font-family:"Special Elite",monospace; color:var(--mu
   </div>
   <div class="complab picker">
     <h3>Any two focus objects</h3>
-    <p class="prompt" style="margin:4px 0 0">Pick any pair of the 22 and you get a question, an answer to study, and the key words.</p>
+    <p class="prompt" style="margin:4px 0 0">Pick any pair of the 23 and you get a question, an answer to study, and the key words.</p>
     <div class="pickrow"><select id="pickA"></select><span class="vs">vs</span><select id="pickB"></select></div>
     <button id="pickGo">Compare these two</button> <button id="pickRandom">Random pair</button>
     <div id="pickOut"></div>
@@ -607,6 +607,13 @@ const objects = [
    why:"The break with perspective that starts Cubism, and Primitivism in Paris.", tags:["modernity","gender","exchange","empire"], wiki:"Les Demoiselles d'Avignon",
    links:[["Image on Blackboard (Fordham login)",BB_DEMOISELLES],["Khan Academy: Primitivism and Modern Art","https://www.khanacademy.org/humanities/art-1010/beginners-guide-20th-c-art/xdc974a79:key-concepts/a/primitivism-and-modern-art"]]},
 
+  {name:"Still Life with Chair Caning", fig:"—", sec:"cubdada", style:"Synthetic Cubism", culture:"France (Paris)", date:"1912", artist:"Pablo Picasso",
+   medium:"Oil and oilcloth on canvas, with a rope frame",
+   visual:"An oval canvas framed in rope. Oilcloth printed with a chair-caning pattern is glued across the lower part, and painted fragments of a table top, a glass, a pipe, a lemon slice and the letters JOU sit in flat, overlapping shapes.",
+   hist:"Made in 1912, the year Cubism turned from Analytical to Synthetic. Instead of breaking an object into brown and gray fragments, Picasso builds the picture up from pieces: a mass-produced printed material is attached directly to the canvas, so a real-world object enters the painting.",
+   sig:"Collage enters fine art. The oilcloth does not imitate chair caning, it stands in for it, and the rope frame turns the picture's edge into an object too, so the line between painting, reality and sculpture blurs. Flat, brighter shapes and everyday materials define Synthetic Cubism, in contrast to the muted fragmentation of Analytical Cubism (Ma Jolie, The Portuguese). Importance: this use of ordinary materials leads straight to Duchamp's readymades and to Rauschenberg's combines and Johns' collage.",
+   why:"Synthetic Cubism and collage: a printed everyday material and a rope frame in a painting.", tags:["modernity","commodity","authorship"], wiki:"Still Life with Chair Caning", links:[]},
+
   {name:"Fountain", fig:"19-16", sec:"cubdada", style:"Dada (readymade)", culture:"United States (New York), by a French artist", date:"1917", artist:"Marcel Duchamp (as “R. Mutt”)",
    medium:"Porcelain urinal and enamel paint; the original is lost, the Philadelphia Museum of Art version dates from 1964",
    visual:"An ordinary white porcelain urinal turned on its back and signed “R. Mutt 1917,” photographed by Alfred Stieglitz.",
@@ -717,6 +724,11 @@ Object.assign(_o("Fons Americanus"), {
   sig:"A counter-monument. Walker's fountain “yokes together racist representation and violent expression of power, issues which tend to become romanticized and often depicted in pastoral settings.” It takes the shape of an imperial monument and fills it with what that monument leaves out: the Atlantic, empire, enslavement and the lives lost, through figures such as the Captain, Venus, Queen Vicky and a kneeling man. Importance: it joins Africa, Europe and the Americas in one object, which is the idea of the Black Atlantic, and it works with Sharpe's wake as memory and watching with the dead. It was made for a London museum, at the center of the old imperial power."
 });
 
+// ---------- wording from the final-exam review list ----------
+Object.assign(_o("The Bath"), { date:"c. 1880–85 (the class folder says c. 1880–86)" });
+Object.assign(_o("The Great Wave off Kanagawa"), { date:"1830–32 (often given as c. 1831)", medium:"Polychrome woodblock print on paper, from the series Thirty-six Views of Mount Fuji (The Metropolitan Museum of Art)" });
+Object.assign(_o("Woman Bathing"), { date:"1890 (the class folder says 1890–91)" });
+
 // ---------- vocabulary: [term, section id, definition] ----------
 const vocab = [
   ["Neoclassicism","rnr","A style, strongest in the later 1700s, that revives the look and ideals of ancient Greece and Rome: order, balance, symmetry, clear line, idealized figures and serious moral subjects."],
@@ -727,15 +739,12 @@ const vocab = [
   ["pastel / pastel colors","rnr","Soft, pale, light-toned colors such as pink, pale blue and light green, typical of the Rococo palette."],
   ["putti","rnr","Plural of putto: chubby naked child figures, like winged cherubs, used as decoration in Rococo and earlier art."],
   ["Orientalism","orient","The Western habit, strongest in the 1800s, of picturing the Middle East, North Africa and Asia as exotic, sensual and unchanging, through fantasy that supported colonial attitudes."],
-  ["exoticism","orient","A fascination with places and people seen as strange, foreign and alluring, shown for the pleasure of the home audience."],
-  ["ethnography","orient","The study and description of a people's way of life; Orientalist paintings borrowed its look of detailed documentation while inventing much of what they showed."],
   ["harem","orient","The private women's quarters of a household in some Muslim societies; Western men could not enter, so European artists imagined it as a place of leisure and sensuality."],
   ["odalisque","orient","A woman of the harem, shown in European painting as a reclining nude for the viewer's gaze."],
   ["Impressionism","japan","A 19th-century movement that paints modern life and fleeting effects of light in loose, visible touches, breaking with academic finish."],
   ["Post-Impressionism","japan","Artists after the Impressionists (van Gogh, Gauguin) who keep bright color but push toward expressive color, bold form and personal meaning."],
   ["Ukiyo-e","japan","“Pictures of the floating world”: Japanese woodblock prints of actors, beauties, landscapes and daily life, made in many copies for a city audience."],
   ["Japonisme","japan","The 19th-century European craze for Japanese art, especially prints, and its influence on Western painting."],
-  ["plein air","japan","French for “open air”: painting outdoors, directly from the scene, as the Impressionists did."],
   ["asymmetrical composition","japan","An off-balance arrangement with the main elements pushed to one side or cropped, as in Japanese prints, instead of a centered, symmetrical design."],
   ["expressive color","japan","Color chosen for feeling and effect, not to match what the eye sees."],
   ["Primitivism","japan","The Western modernist habit of treating non-Western and Indigenous art and people as more “primal” or pure, which carries colonial attitudes into art."],
@@ -770,22 +779,19 @@ const vocabLink = {
   "pastel / pastel colors":["The Swing","Pink silk and pale green foliage create the soft Rococo mood."],
   "putti":["The Swing","Sculpted putti in the garden, one with a finger to its lips, hint at the secret."],
   "Orientalism":["Snake Charmer","An invented East presented with documentary detail for a European viewer."],
-  "exoticism":["The Babylonian Marriage Market","An ancient, foreign spectacle with women for sale, staged for English viewers."],
-  "ethnography":["Door of the Grand Mosque of Bursa","Careful architectural detail looks like a record, but here it is made by an Ottoman insider. Contrast it with Gérôme's invented “ethnographic” scenes."],
   "harem":["The Bath","A closed women's space that Western men imagined and painted as a spectacle."],
   "odalisque":["Large Odalisque","A harem woman reclining for the viewer, drawn with Ingres' smooth line."],
   "Impressionism":["Woman Bathing","Modern life from a woman's world, in the Impressionist circle."],
   "Post-Impressionism":["Flowering Plum Orchard (after Hiroshige)","Van Gogh keeps bright color but pushes it toward expressive form and bold line."],
   "Ukiyo-e":["The Great Wave off Kanagawa","A mass-produced Japanese woodblock print of the floating world's popular culture."],
   "Japonisme":["Woman Bathing","Cassatt borrows flat color, pattern and cropping from Japanese prints. (Van Gogh's plum orchard is the second example.)"],
-  "plein air":["Woman Bathing","No focus object is a true outdoor painting; define it by the Impressionist habit and use Cassatt as a contrast, since her scene is a private interior."],
   "asymmetrical composition":["The Great Wave off Kanagawa","The wave fills one side and Fuji sits small off to the other; no central vanishing point."],
   "expressive color":["Flowering Plum Orchard (after Hiroshige)","Flat, bold color chosen for effect, borrowed from the Hiroshige print. (Gauguin's yellows and purples are the second example.)"],
   "Primitivism":["Spirit of the Dead Watching","Gauguin invents a “primitive” Tahiti for a European market, with colonial attitudes built in."],
   "Analytical Cubism":["Les Demoiselles d'Avignon","Demoiselles points toward it with faceted planes and multiple viewpoints. For a true example, name Picasso's Ma Jolie (Fig. 19-1, 1911–12) or Braque's The Portuguese from the slides."],
-  "Synthetic Cubism":[null,"No focus object is a true example; use Picasso's Bottle of Suze or Still Life with Chair Caning (1912) from the slides, and name Guernica's flat, simplified shapes as its later echo."],
+  "Synthetic Cubism":["Still Life with Chair Caning","Flat, bright shapes built from pasted oilcloth printed with a caning pattern and a rope frame, not broken brown fragments. Contrast with the Analytical Cubism of Ma Jolie."],
   "fragmentation":["Guernica","Bodies broken into flat, angular pieces to show chaos and pain."],
-  "collage":["Target with Plaster Casts","Johns builds the wax surface over collaged newspaper and adds objects. (Canyon is a second example; for Cubist collage name Picasso's Still Life with Chair Caning, 1912.)"],
+  "collage":["Still Life with Chair Caning","Printed oilcloth glued onto the canvas brings a real material into the picture. (Target with Plaster Casts, with its collaged newspaper under wax, is the Neo-Dada example.)"],
   "readymade":["Fountain","A mass-produced urinal chosen, signed and renamed, not made."],
   "appropriation":["Fountain","Duchamp takes an existing object and claims it as his own statement."],
   "action painting":["Autumn Rhythm (Number 30)","The poured and dripped web is the record of Pollock's movement over the canvas."],
@@ -863,6 +869,9 @@ const comparisons = [
   ["Target with Plaster Casts","Marilyn Diptych","Compare how Johns and Warhol use familiar, flat, everyday images.",
    "Johns paints a bullseye, a sign everyone knows, in thick wax with newspaper collage and body casts, so the hand and the object are still present. Warhol repeats a publicity photo of Marilyn Monroe by silk screen, flat and garish, so the hand nearly disappears and fame becomes a commodity. Both turn from private emotion to the common images of the world, which is why Johns is seen as a bridge from Abstract Expressionism to Pop, but Johns questions signs while Warhol sells in repetition and celebrity.",
    ["Neo-Dada","Pop Art","silk screen","encaustic","commodity","everyday image","flatness","repetition"]],
+  ["Still Life with Chair Caning","Fountain","Both bring the real world into art. How do collage and the readymade differ in what they take and what the artist does with it?",
+   "Picasso's Still Life with Chair Caning (1912) is Synthetic Cubism: a piece of printed oilcloth and a rope frame are attached to a painted surface, so real material stands in for an object but the artist still composes, paints and arranges. Duchamp's Fountain (1917) goes further: a mass-produced urinal is chosen, signed R. Mutt and renamed, with no making at all. Both are appropriation of everyday things and both undermine the idea of the unique handmade painting, but collage keeps the artist's hand in a picture while the readymade turns the artist's choice into the work. That is why collage leads to Rauschenberg's combines and the readymade to conceptual art.",
+   ["Synthetic Cubism","collage","readymade","appropriation","everyday materials","originality","choice vs craft","Dada"]],
   ["Fountain","Canyon","Compare Duchamp's readymade and Rauschenberg's combine.",
    "Duchamp chooses one mass-produced urinal, signs it R. Mutt and renames it; it attacks originality, craft and the idea of the artist as genius. Rauschenberg builds on that in Neo-Dada: a combine that attaches photographs, fabric, a pillow and a stuffed eagle to a painted canvas. One is a single found object with no mark of the hand, the other blends painting and sculpture with the artist's gesture. Both blur art and everyday life and ask whether something not made as art can be art.",
    ["readymade","combine","Neo-Dada","found objects","originality","everyday life","Duchamp","assemblage"]],
@@ -900,9 +909,6 @@ const unknownWorks = [
   {name:"The Portuguese, Braque", date:"1911–12", wiki:null, culture:"France", answer:"Analytical Cubism",
    keys:["Analytical Cubism","fragmentation","muted browns and grays","multiple viewpoints","geometric forms","no single perspective","oil on canvas"],
    note:"The early Cubism that Demoiselles points toward."},
-  {name:"Still Life with Chair Caning, Picasso", date:"1912", wiki:"Still Life with Chair Caning", culture:"France", answer:"Synthetic Cubism, collage",
-   keys:["Synthetic Cubism","collage","oilcloth","rope frame","everyday materials","flat shapes","oil on canvas"],
-   note:"Collage and found materials, the step toward Dada and Neo-Dada."},
   {name:"L.H.O.O.Q., Duchamp", date:"1917", wiki:"L.H.O.O.Q.", culture:"France / United States", answer:"Dada, appropriation",
    keys:["Dada","appropriation","readymade","humor","mustache and goatee","attacks the masterpiece","Duchamp","anti-art"],
    note:"Same attitude as Fountain: attack the myth of the genius and the masterpiece."},
