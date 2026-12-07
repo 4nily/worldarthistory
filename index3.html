@@ -23,7 +23,7 @@ h1,h2,h3{ font-family:"Alfa Slab One", Georgia, serif; font-weight:400; letter-s
 .type{ font-family:"Special Elite", "Courier New", monospace; }
 a{ color:var(--blue); }
 
-/* masthead with ransom-note letters */
+/* masthead */
 header{ max-width:980px; margin:0 auto; padding:44px 20px 10px; text-align:center; }
 .kicker{ display:inline-block; font-family:"Special Elite",monospace; font-size:.8rem; background:var(--ink); color:var(--paper); padding:4px 12px; transform:rotate(-1.5deg); letter-spacing:.08em; }
 #mast{ margin:22px 0 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 4px; font-size:clamp(1.7rem,6.4vw,3.6rem); line-height:1; }
@@ -48,7 +48,7 @@ nav.tabs a:hover{ background:var(--red); color:var(--card); }
 .room h2{ font-size:clamp(1.7rem,4.6vw,2.6rem); margin:2px 0 6px; }
 .room > p.sub{ max-width:66ch; color:var(--mute); margin:0 0 24px; font-size:.97rem; }
 
-/* issue strip, one card per class */
+/* class strip */
 .issues{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; }
 .issue{ background:var(--card); border:2px solid var(--ink); box-shadow:5px 5px 0 var(--ink); cursor:pointer; transition:transform .15s; }
 .issue:nth-child(2n){ transform:rotate(.7deg); } .issue:nth-child(2n+1){ transform:rotate(-.6deg); }
@@ -202,7 +202,7 @@ textarea:focus, select:focus{ outline:3px solid var(--yellow); }
 .cluetable td:last-child{ font-family:"Special Elite",monospace; color:var(--blue); }
 
 
-/* classes popup: overview lists and vocabulary with definitions */
+/* class popup */
 .popcard ul.know{ list-style:square; padding-left:20px; }
 .popcard ul.know li{ font-size:.9rem; }
 .vdefs{ display:flex; flex-direction:column; gap:7px; }
@@ -353,7 +353,7 @@ footer{ text-align:center; font-family:"Special Elite",monospace; color:var(--mu
 
 <footer>Cut, pasted and stapled for one exam. Good luck.</footer>
 <script>
-// ---------- the six classes ----------
+// classes
 const BB_DEMOISELLES = "https://fordham.blackboard.com/bbcswebdav/pid-7932640-dt-content-rid-32040456_1/xid-32040456_1";
 const BB_FOUNTAIN = "https://fordham.blackboard.com/bbcswebdav/pid-7932640-dt-content-rid-32040457_1/xid-32040457_1";
 const BB_CASSATT = "https://fordham.blackboard.com/bbcswebdav/courses/44891.ARHI1100R03.202310/Class%2022_Modern%20Art%20in%20late%2019th%20c.%20Europe/Cassatt.jpg";
@@ -402,8 +402,8 @@ const sections = [
     also:["Shonibare, The Swing (after Fragonard), 2001, a headless mannequin in Dutch wax cloth (Tate London)","Shonibare, Gallantry and Criminal Conversation (Parasol), 2002, made for Documenta 2002, curated by Okwui Enwezor","Shonibare, Headless Man Trying to Drink (2005), The War Library (2024), and Nelson's Ship in a Bottle on the Fourth Plinth, Trafalgar Square (2010)","J.M.W. Turner, The Slave Ship (1840), Romanticism","John Akomfrah, Vertigo Sea (2015)","Carrie Mae Weems, From Here I Saw What Happened and I Cried (1995–96)","Victoria Monument outside Buckingham Palace, the monument Fons Americanus answers"] }
 ];
 
-// ---------- richer class overviews (from the lecture slides and the folder) ----------
-// chars = what the objectives say to know, slides = context from her slides
+// extra stuff for each class
+// chars = objectives, slides = stuff from her slides
 const _sec = id => sections.find(s=>s.id===id);
 Object.assign(_sec('rnr'), {
   note:"Rococo (1700–1800), Neoclassicism (1700–1800) and Romanticism (1780–1850) develop alongside each other in Europe and North America, and each answers changing ideas about beauty, emotion, reason, power and society. The Enlightenment and the French Revolution push painting from decorative elegance to order and then to emotion. Know the artists: Fragonard for the Rococo, David, Kauffman and Ingres for Neoclassicism, and Géricault, Delacroix and Goya for Romanticism.",
@@ -501,8 +501,7 @@ Object.assign(_sec('blackatl'), {
   ]
 });
 
-// ---------- the 21 focus objects ----------
-// terms get filled in from vocabLink further down
+// focus objects (terms get filled in from vocabLink below)
 const objects = [
   {name:"The Swing", fig:"17-4", sec:"rnr", style:"Rococo", culture:"France", date:"1767", artist:"Jean-Honoré Fragonard",
    medium:"Oil on canvas, 81 x 64.2 cm (Wallace Collection, London)",
@@ -684,7 +683,7 @@ const objects = [
    links:[["Tate: Kara Walker, Fons Americanus","https://www.tate.org.uk/art/artists/kara-walker-2674/kara-walkers-fons-americanus"]]}
 ];
 
-// ---------- updates from the new lecture slides ----------
+// fixes from the slides
 const _o = n => objects.find(o=>o.name===n);
 Object.assign(_o("Large Odalisque"), {
   hist:"Painted in 1814 in the French Academy tradition (Neoclassical line with strict technique and idealized beauty). An odalisque is a woman of the harem. The picture belongs to a long line of reclining nudes, from Giorgione's Sleeping Venus (c. 1510) and Titian's Venus of Urbino (1538) to Goya's La maja desnuda (c. 1797–1800), and Ingres returned to the harem in The Turkish Bath (1862).",
@@ -724,12 +723,12 @@ Object.assign(_o("Fons Americanus"), {
   sig:"A counter-monument. Walker's fountain “yokes together racist representation and violent expression of power, issues which tend to become romanticized and often depicted in pastoral settings.” It takes the shape of an imperial monument and fills it with what that monument leaves out: the Atlantic, empire, enslavement and the lives lost, through figures such as the Captain, Venus, Queen Vicky and a kneeling man. Importance: it joins Africa, Europe and the Americas in one object, which is the idea of the Black Atlantic, and it works with Sharpe's wake as memory and watching with the dead. It was made for a London museum, at the center of the old imperial power."
 });
 
-// ---------- wording from the final-exam review list ----------
+// dates from the review list
 Object.assign(_o("The Bath"), { date:"c. 1880–85 (the class folder says c. 1880–86)" });
 Object.assign(_o("The Great Wave off Kanagawa"), { date:"1830–32 (often given as c. 1831)", medium:"Polychrome woodblock print on paper, from the series Thirty-six Views of Mount Fuji (The Metropolitan Museum of Art)" });
 Object.assign(_o("Woman Bathing"), { date:"1890 (the class folder says 1890–91)" });
 
-// ---------- vocabulary: [term, section id, definition] ----------
+// vocab: [term, class id, definition]
 const vocab = [
   ["Neoclassicism","rnr","A style, strongest in the later 1700s, that revives the look and ideals of ancient Greece and Rome: order, balance, symmetry, clear line, idealized figures and serious moral subjects."],
   ["Rococo","rnr","An elegant, decorative 18th-century style of pastel colors, light touch, playful subjects and aristocratic leisure."],
@@ -769,7 +768,7 @@ const vocab = [
   ["Dutch wax cloth","blackatl","Brightly patterned cotton printed with a wax-resist method, made in Europe in imitation of Indonesian batik and sold in West Africa, now read as African."]
 ];
 
-// term -> [focus object, how to use it]
+// term -> [object, how to use it]
 const vocabLink = {
   "Neoclassicism":["Oath of the Horatii","Stern Roman subject, symmetry, hard line and a flat stage; duty over feeling."],
   "Rococo":["The Swing","Pastel color, a garden flirtation and leisure for the elite."],
@@ -814,7 +813,7 @@ const objByName = n => objects.find(o=>o.name===n);
 const secById = id => sections.find(s=>s.id===id);
 const tagLabel = {beauty:"changing ideas of beauty",gender:"the female body and the gaze",power:"power and status",pleasure:"leisure and pleasure",reason:"Enlightenment reason",politics:"politics and protest",emotion:"emotion",nature:"nature",memory:"memory and the past",empire:"empire and colonial attitudes",fantasy:"imagined, invented images",representation:"how people and places are represented",identity:"identity",exchange:"cultural exchange",modernity:"new ways of seeing",commodity:"commodities and mass production",authorship:"authorship and originality",freedom:"freedom",abstraction:"abstraction",everyday:"everyday life"};
 
-// ---------- recurring threads ----------
+// threads
 const threads = [
   {ttl:"The gaze at the female body", chain:"The Swing → Large Odalisque → The Bath → Babylonian Marriage Market → Demoiselles → Woman Bathing",
    body:"Who looks and who is looked at. Fragonard flirts, Ingres and Gérôme offer a harem body to a European viewer, Long puts women on sale, Picasso makes five women stare back, and Cassatt shows a woman absorbed in her own task."},
@@ -834,7 +833,7 @@ const threads = [
    body:"Flat space, cropping, several viewpoints and finally no figure at all: the road away from Renaissance perspective."}
 ];
 
-// ---------- curated comparisons: [A, B, question, model answer, key words] ----------
+// comparisons: [A, B, question, answer, key words]
 const comparisons = [
   ["The Swing","Oath of the Horatii","Compare Rococo and Neoclassicism. How do form, subject and values differ?",
    "Fragonard's Swing (1767) is Rococo: pastel pink and green, soft feathery foliage, a flirtatious secret and a fête galante for the leisured elite, with putti decorating the garden. David's Oath of the Horatii (1784–85) is Neoclassical: a stark Roman stage, hard line, symmetry and rigid men against curved women, a lesson in duty to the state. One celebrates pleasure and decoration, the other reason, order and sacrifice. The difference matters because the Enlightenment and the approaching French Revolution turned taste from aristocratic play toward civic virtue.",
@@ -901,7 +900,7 @@ const comparisons = [
    ["Rococo","Dutch wax cloth","colonialism","headless mannequins","aristocratic leisure","empire","cultural hybridity","The Swing after Fragonard"]]
 ];
 
-// ---------- unknown images: works from the slides that are not focus objects ----------
+// unknown images (slide works that aren't focus objects)
 const unknownWorks = [
   {name:"The Slave Ship, Turner", date:"1840", wiki:"The Slave Ship", culture:"Britain", answer:"Romanticism, with a Black Atlantic subject",
    keys:["Romanticism","stormy sea","sublime","slave trade","dramatic light","emotion","oil on canvas","drowning figures"],
@@ -941,7 +940,7 @@ const unknownWorks = [
    note:"The stuffed goat in a tire from the slides; same approach as Canyon."}
 ];
 
-// more slide works for the unknown-image part (none of these are focus objects)
+// more of the same
 unknownWorks.push(
   {name:"Liberty Leading the People, Delacroix", date:"1830", wiki:"Liberty Leading the People", culture:"France", answer:"Romanticism, a political history painting",
    keys:["Romanticism","revolution","diagonal composition","bold color","dramatic light","political struggle","oil on canvas","energetic brushwork"],
@@ -1027,7 +1026,7 @@ const clues = [
   ["Dutch wax cloth, headless mannequins, sugar, sea and slave ship","Black Atlantic / contemporary"]
 ];
 
-// ---------- helpers ----------
+// helpers
 const termAlias = {};
 vocab.forEach(([t])=> t.split(/\s*\/\s*/).forEach(v=>{ termAlias[v.toLowerCase()] = t; }));
 termAlias["putto"] = "putti";
@@ -1047,7 +1046,7 @@ const inSec = (v,id) => v[1]===id || (v[3]||[]).includes(id);
     return `<span class="l ${c}" style="transform:rotate(${r}deg)">${ch}</span>`; }).join('')}</span>`).join('');
 })();
 
-// ---------- the six classes ----------
+// classes
 const issueGrid = document.getElementById('issueGrid');
 const overlay = document.getElementById('overlay');
 const popcard = document.getElementById('popcard');
@@ -1100,7 +1099,7 @@ issueGrid.querySelectorAll('.issue').forEach(c=> c.addEventListener('click', ()=
 overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.classList.remove('open'); });
 document.addEventListener('keydown', e=>{ if(overlay.classList.contains('open') && e.key==='Escape') overlay.classList.remove('open'); });
 
-// ---------- photos ----------
+// photos
 async function findPhoto(o){
   if(o.wiki){
     try{
@@ -1127,7 +1126,7 @@ async function findPhoto(o){
 }
 function putPhoto(el, photo){ if(photo && el) el.innerHTML = `<img src="${photo.src}" alt="">`; }
 
-// ---------- record wall ----------
+// record wall
 const idwall = document.getElementById('idwall');
 idwall.innerHTML = objects.map(o=>`
   <div class="idcard" data-name="${esc(o.name)}"><div class="idcard-inner">
@@ -1179,7 +1178,7 @@ document.addEventListener('click', e=>{
   const t = e.target.closest('[data-term]'); if(t && !t.closest('#sticky')){ goToTerm(t.dataset.term); }
 });
 
-// ---------- flashcards ----------
+// flashcards
 const deckSel = document.getElementById('deckSel');
 deckSel.innerHTML = `<option value="all">All ${vocab.length} terms</option>` + sections.map(s=>`<option value="${s.id}">${s.title} (${vocab.filter(v=>inSec(v,s.id)).length})</option>`).join('');
 let deck = [...vocab], idx = 0;
@@ -1200,7 +1199,7 @@ document.getElementById('nShuffle').addEventListener('click', ()=>{ shuffle(deck
 deckSel.addEventListener('change', buildDeck);
 renderNote();
 
-// ---------- connections ----------
+// connections
 document.getElementById('threadgrid').innerHTML = threads.map(t=>`<div class="thread"><div class="ttl">${t.ttl}</div><div class="chain">${t.chain}</div><div>${t.body}</div></div>`).join('');
 const findObj = n => objects.find(o=>o.name===n) || objects.find(o=>o.name.startsWith(n)) || null;
 
@@ -1266,7 +1265,7 @@ document.getElementById('pickRandom').addEventListener('click', ()=>{
   const [a,b] = pickN(objects,2); pickA.value = a.name; pickB.value = b.name; showPick();
 });
 
-// ---------- mock exam ----------
+// mock exam
 function covers(typed, key){
   const words = String(key).toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w=>w.length>3);
   if(!words.length) return typed.toLowerCase().includes(String(key).toLowerCase());
@@ -1344,11 +1343,11 @@ document.querySelectorAll('.mockDoneBtn').forEach(b=> b.addEventListener('click'
 newMock();
 
 
-// ---------- timeline ----------
+// timeline
 const yearOf = o => parseInt((o.date.match(/\d{4}/)||[0])[0],10);
 document.getElementById('tline').innerHTML = [...objects].sort((a,b)=>yearOf(a)-yearOf(b)).map(o=>`<div class="tl" data-gobj="${esc(o.name)}"><div class="y">${o.date.replace(/\s*\(.*\)/,'')}</div><div class="n">${o.name}</div><div class="s">${o.artist} · ${firstBit(o.style)}</div></div>`).join('');
 
-// ---------- quick drill ----------
+// drill
 const shortDate = o => o.date.replace(/\s*\(.*\)/,'');
 function opts(correct, pool, n){
   const others = shuffle([...new Set(pool)].filter(x=>x!==correct)).slice(0,n||3);
@@ -1391,7 +1390,7 @@ document.getElementById('drillBody').addEventListener('click', e=>{
 document.getElementById('drillNew').addEventListener('click', newDrill);
 newDrill();
 
-// ---------- formulas ----------
+// formulas
 document.getElementById('formulaBoxes').innerHTML = formulas.map(f=>`<div class="formula-box"><div class="ttl">${f.t}</div><p>${f.p}</p></div>`).join('');
 document.getElementById('clueTable').innerHTML = clues.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('');
 </script>
